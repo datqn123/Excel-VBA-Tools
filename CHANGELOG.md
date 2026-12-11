@@ -6,7 +6,7 @@
 - Clear previous row highlights before running CheckRow again, leaving text-search highlights and navigation independent.
 - Preserved scan logic, shortcut bindings, selection limit, and existing address batching.
 - Old direct-fill changes cannot be reconstructed by the new reset. Conditional formatting can add overhead for heavily fragmented results; benchmark not performed.
-- Status: committed; user-side compile and runtime verification pending.
+- Status: user confirmed CheckRow reset works on 2026-12-11, after changing the comparison in ClearHighlight from HL_TAG to tag (already correct in commit 84e249b). Full regression testing remains undocumented.
 
 ## 2026-12-11 — Screenshot baseline
 - Transcribed ThisWorkbook, Module1, and modToolsMenu from seven VBA Editor screenshots (12 visible procedures).

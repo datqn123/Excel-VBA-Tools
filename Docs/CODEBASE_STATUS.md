@@ -6,7 +6,7 @@ Baseline source: seven user-provided VBA Editor screenshots, 2026-12-11.
 |---|---|---|
 | ThisWorkbook | Workbook_Open, Workbook_AddinInstall, Workbook_AddinUninstall, Workbook_BeforeClose | Transcribed |
 | Module1 | SetHotKey, NextHighlight, HighlightText, ClearHighlight, AddHighlight, ResetHighlight | Transcribed |
-| modToolsMenu | ShowTools, CheckRow, PaintRows | Updated after baseline; remote verification pending |
+| modToolsMenu | ShowTools, CheckRow, PaintRows | Updated; user-confirmed CheckRow reset works |
 | Sheet1 | Listed in project explorer | Code not shown |
 | AutoSave | V2/V3 discussed | Source not supplied |
 | Clipboard History | Previously proposed | Source not supplied |
@@ -21,6 +21,6 @@ Baseline source: seven user-provided VBA Editor screenshots, 2026-12-11.
 - ThisWorkbook registers shortcuts on open/install and releases them on uninstall/close.
 
 ## Verification
-The baseline source was visually transcribed, not exported from Excel. The subsequent CheckRow formatting change is committed but not yet verified on the remote Excel computer. Module1 is assigned based on the standard-module names visible in the project tree and the remaining screenshot sequence. The document-module source is a code-pane snapshot rather than an importable replacement for Excel's built-in ThisWorkbook object.
+The baseline source was visually transcribed, not exported from Excel. The user confirmed on 2026-12-11 that CheckRow reset works after correcting the ClearHighlight comparison to use the tag parameter. Module1 is assigned based on the standard-module names visible in the project tree and the remaining screenshot sequence. The document-module source is a code-pane snapshot rather than an importable replacement for Excel's built-in ThisWorkbook object.
 
-Not runtime-tested or compiled in Excel. Actual project references, native export metadata, and unshown components remain unverified. The backslash integer-division operator shown as a yen glyph in the Japanese VBE is transcribed as ASCII backslash.
+ChatGPT has not compiled or run the project in Excel; full regression testing and performance benchmarks remain unverified. Actual project references, native export metadata, and unshown components remain unverified. The backslash integer-division operator shown as a yen glyph in the Japanese VBE is transcribed as ASCII backslash.

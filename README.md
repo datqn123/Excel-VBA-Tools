@@ -14,7 +14,7 @@ Three modules were transcribed from seven screenshots of the VBA Editor. The vis
 
 ## Current change (2026-12-11)
 
-CheckRow now applies tagged conditional formatting instead of overwriting cell fills. Ctrl+Alt+R removes both search and CheckRow highlights, revealing original formatting. CheckRow clears its previous row highlights before a new scan; search navigation remains limited to search hits. Committed change; remote Excel installation and runtime tests are pending.
+CheckRow now applies tagged conditional formatting instead of overwriting cell fills. Ctrl+Alt+R removes both search and CheckRow highlights, revealing original formatting. CheckRow clears its previous row highlights before a new scan; search navigation remains limited to search hits. User confirmed the CheckRow reset works on the remote Excel computer on 2026-12-11. Other regression tests and performance benchmarks are not documented.
 
 ## Shortcuts
 - Ctrl+Alt+Q: highlight text

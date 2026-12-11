@@ -11,6 +11,6 @@ Source: `SetHotKey` and `ThisWorkbook` screenshots, 2026-12-11. These bindings a
 
 CheckRow is available from the ShowTools menu, not via a dedicated shortcut in the captured source.
 
-After the 2026-12-11 formatting fix, Ctrl+Alt+R is intended to remove both CheckRow and text-search highlights on the active sheet. Ctrl+Alt+W still navigates text-search hits only. New CheckRow runs clear previous CheckRow highlights without deleting text-search highlights. Remote verification pending.
+After the 2026-12-11 formatting fix, Ctrl+Alt+R is intended to remove both CheckRow and text-search highlights on the active sheet. Ctrl+Alt+W still navigates text-search hits only. New CheckRow runs clear previous CheckRow highlights without deleting text-search highlights. User confirmed the CheckRow reset works on 2026-12-11; other shortcut regression tests have not been independently verified.
 
 All four shortcut bindings are released by Workbook_AddinUninstall and Workbook_BeforeClose.
