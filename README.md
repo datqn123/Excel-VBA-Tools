@@ -1,22 +1,25 @@
 # Excel VBA Tools
 
-Documentation and eventual source for the `Tools.xlam` Excel VBA add-in.
+Source snapshot and documentation for the `Tools.xlam` Excel VBA add-in.
 
-**Important:** Historical reconstruction from previous ChatGPT conversations, not a verified export of the currently running add-in. Do not overwrite working VBA from this repository until checked against actual VBA Editor code.
+## Baseline: 2026-12-11
 
-## Known project structure
-- `ThisWorkbook`: lifecycle events and shortcut registration/cleanup.
-- `modToolsMenu`: `ShowTools` and `CheckRow`.
-- `Module1`: exists; exact current contents unknown.
+Three modules were transcribed from seven screenshots of the VBA Editor. The visible procedure bodies are preserved without intentional logic changes. Formatting and standard ASCII VBA punctuation are normalized where necessary. These are code-pane snapshots, not native VBE exports; VBA module attributes, project references and unshown components are not captured. No Excel compilation or runtime test was performed by ChatGPT.
 
-## Discussed utilities
-- Fast Highlight search, navigation and reset.
-- Tools popup menu (Ctrl+Alt+M discussed).
-- `CheckRow` highlights selected rows missing a specified text.
-- Long-running AutoSave recovery (V2/V3 discussed; deployed version unknown).
-- Clipboard history (proposed; not confirmed installed).
-- ADO/OpenXML data extraction experiments (not confirmed part of add-in).
+| Source | Purpose |
+|---|---|
+| [ThisWorkbook.cls](VBA/ThisWorkbook.cls) | Add-in lifecycle and shortcut cleanup |
+| [Module1.bas](VBA/Module1.bas) | Search highlighting, navigation, reset and shortcut setup |
+| [modToolsMenu.bas](VBA/modToolsMenu.bas) | Tools popup and missing-text row checker |
 
-See `Docs/CODEBASE_STATUS.md`, `Docs/SHORTCUTS.md`, `Docs/SYNC_WORKFLOW.md` and `CHANGELOG.md`.
+## Shortcuts
+- Ctrl+Alt+Q: highlight text
+- Ctrl+Alt+W: next highlighted cell
+- Ctrl+Alt+R: reset search highlight
+- Ctrl+Alt+M: show tools menu
 
-Only upload company code to a personal repository when permitted. Remove credentials, customer data and sensitive paths.
+See [shortcut registry](Docs/SHORTCUTS.md), [codebase status](Docs/CODEBASE_STATUS.md), [sync workflow](Docs/SYNC_WORKFLOW.md) and [change log](CHANGELOG.md).
+
+AutoSave, Clipboard History, and ADO/OpenXML experiments are not included in the captured source.
+
+Only upload company code to a personal repository when permitted. Remove credentials, customer data and sensitive paths before syncing.

@@ -1,27 +1,26 @@
-# Codebase inventory and confidence
+# Codebase inventory
 
-Source: previous ChatGPT discussions, 2026-12-10. Historical descriptions are not proof of deployed source.
+Baseline source: seven user-provided VBA Editor screenshots, 2026-12-11.
 
-| Component | Known from conversation | Source fidelity |
+| Component | Procedures visible in screenshots | Status |
 |---|---|---|
-| Tools.xlam | Excel add-in used across workbooks | Confirmed project name |
-| ThisWorkbook | Workbook_Open, Workbook_AddinInstall, Workbook_AddinUninstall, Workbook_BeforeClose; SetHotKey registration/cleanup | Procedure names known, exact body unverified |
-| modToolsMenu | ShowTools popup menu and CheckRow | Procedure names and intent known, exact final body unverified |
-| Module1 | Module exists; fast highlight macros were discussed | Exact current contents unverified |
-| AutoSave | Multiple revisions including recovery after hours of operation | Current installed version unknown |
-| Clipboard History | CHStart, CHCopy, CHPaste, CHStop proposed | Not confirmed deployed |
-| OpenXML/ADO | Data extraction and red-font experiments discussed | Not confirmed deployed |
+| ThisWorkbook | Workbook_Open, Workbook_AddinInstall, Workbook_AddinUninstall, Workbook_BeforeClose | Transcribed |
+| Module1 | SetHotKey, NextHighlight, HighlightText, ClearHighlight, AddHighlight, ResetHighlight | Transcribed |
+| modToolsMenu | ShowTools, CheckRow | Transcribed |
+| Sheet1 | Listed in project explorer | Code not shown |
+| AutoSave | V2/V3 discussed | Source not supplied |
+| Clipboard History | Previously proposed | Source not supplied |
+| ADO/OpenXML | Previously discussed | Source not supplied |
 
-## Behavioral notes
-- `CheckRow` was designed to scan a selected range and highlight rows **not containing** user-supplied text. Performance considerations: bulk `.Value2`, `InStr`, batching contiguous row ranges, restore `ScreenUpdating` on failure.
-- `ShowTools` was designed around `Application.CommandBars` popup and a `CheckRow` button.
-- Highlight search was discussed with merged cells, Japanese normalization, navigation, and restoring original fill colors (conditional formatting approach).
-- AutoSave design concerns: `Application.OnTime` reliability, stale scheduling flags, event state, CPU/RAM use with 10-12 open workbooks.
+## Behavior captured
+- ShowTools builds a temporary QuickTools command bar with a Check Row - Missing Text button.
+- CheckRow reads a single contiguous selection using Value2, limits it to one million cells, searches case-insensitively, batches row addresses, and applies direct yellow fill to rows missing text.
+- HighlightText searches worksheet values in blocks of approximately 50,000 cells, normalizes search strings with StrConv using LCID 1041, and adds tagged yellow conditional formatting in batches.
+- NextHighlight identifies the tagged formatting rules, navigates in row-major order, wraps to the first result and restores the horizontal scroll position.
+- ResetHighlight removes only conditional-format rules identified by HL_TAG. It does not clear CheckRow's direct cell fill.
+- ThisWorkbook registers shortcuts on open/install and releases them on uninstall/close.
 
-## Explicitly unverified
-- Actual contents of `Module1`.
-- Final shortcut registrations and conflicts.
-- Final versions of highlight, AutoSave, and Clipboard History.
-- Exact compiled, working code of any module.
+## Verification
+The source was visually transcribed, not exported from Excel. Logic has not intentionally been changed. Module1 is assigned based on the standard-module names visible in the project tree and the remaining screenshot sequence. The document-module source is a code-pane snapshot rather than an importable replacement for Excel's built-in ThisWorkbook object.
 
-Do not fabricate production `.bas` or `.cls` files from these summaries. Add source files only after checking complete screenshots or exports.
+Not runtime-tested or compiled in Excel. Actual project references, native export metadata, and unshown components remain unverified. The backslash integer-division operator shown as a yen glyph in the Japanese VBE is transcribed as ASCII backslash.

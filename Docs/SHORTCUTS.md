@@ -1,12 +1,14 @@
-# VBA shortcut registry (historical)
+# VBA shortcut registry
 
-These are discussed/proposed bindings, **not a verified list of currently active shortcuts**.
+Source: `SetHotKey` and `ThisWorkbook` screenshots, 2026-12-11. These bindings are present in the captured source; runtime registration has not been independently tested.
 
-| Shortcut | Feature | Status |
-|---|---|---|
-| Ctrl+Alt+M | ShowTools popup | Discussed and registered in earlier ThisWorkbook example |
-| Ctrl+Alt+Q | Fast Highlight search | Discussed later |
-| Ctrl+Alt+R | Restore/reset highlight | Proposed |
-| Ctrl+Alt+Space | Next highlight | Proposed, not confirmed |
+| Shortcut | OnKey | Procedure | Module |
+|---|---|---|---|
+| Ctrl+Alt+Q | ^%q | HighlightText | Module1 |
+| Ctrl+Alt+W | ^%w | NextHighlight | Module1 |
+| Ctrl+Alt+R | ^%r | ResetHighlight | Module1 |
+| Ctrl+Alt+M | ^%m | ShowTools | modToolsMenu |
 
-Earlier next-navigation shortcuts were revised several times. Verify `Application.OnKey` calls in the running `Tools.xlam` before marking any binding as active.
+CheckRow is available from the ShowTools menu, not via a dedicated shortcut in the captured source.
+
+All four shortcut bindings are released by Workbook_AddinUninstall and Workbook_BeforeClose.
