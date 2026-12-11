@@ -118,7 +118,7 @@ Sub FilterByText()
 
     If TypeName(ActiveSheet) <> "Worksheet" Then Exit Sub
     Set ws = ActiveSheet
-    Set rg = ws.UsedRange
+    Set rg = Intersect(ws.UsedRange.EntireRow, ws.Columns(ActiveCell.Column))
     If rg.Rows.Count < 2 Then Exit Sub
     If rg.Rows.Count > 50000 Or rg.CountLarge > 1000000 Then
         MsgBox "Used range is too large"

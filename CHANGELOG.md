@@ -1,5 +1,10 @@
 # Change log
 
+## 2026-12-11 — Filter by Text uses the active cell's column
+- User clarified that only the column currently pointed to should be searched. Replaced the source range with Intersect(ws.UsedRange.EntireRow, ws.Columns(ActiveCell.Column)). Other columns are ignored; no fixed column or range selection is needed.
+- One VBA line changed. Existing row batching, matching rules, range guards, and Ctrl+Alt+R restoration are retained. Read array contains only one column, reducing memory and search work on wide worksheets.
+- User reported the previous version searched all columns; corrected version is committed and awaits remote verification. Restore hidden rows before editing VBA.
+
 ## 2026-12-11 — Filter by Text across the active worksheet
 - Removed the single-column selection requirement. Reads the active sheet's UsedRange and keeps a row when any cell value contains the literal search text, stopping the row scan at the first match.
 - Enumerates visible rows using one non-hidden worksheet column, avoiding duplicate row processing when data columns are hidden. All UsedRange columns are searched, including hidden columns.
