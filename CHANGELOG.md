@@ -1,5 +1,11 @@
 # Change log
 
+## 2026-12-11 — Add Check Border tool
+- Added CheckBorder to Ctrl+Alt+M. Highlights cells whose four direct outer edges have no border in red, including empty cells; gridlines and diagonal/conditional-format-only borders are excluded from detection. Fully selected merged areas are checked once, partial merges skipped.
+- Reuses AddHighlight with optional tag and color; text search defaults unchanged. Batches up to 256 results and caps the selected range at 50,000 physical cells to limit work on a weak PC.
+- Added BORDER_TAG and Ctrl+Alt+R cleanup; rerunning CheckBorder clears previous border results only.
+- Status: committed; remote compile, runtime verification and performance benchmark pending.
+
 ## 2026-12-11 — Restore original fills after CheckRow
 - Replaced the two direct yellow-fill operations with a PaintRows conditional-formatting helper.
 - Added a distinct ROW_TAG, generalized ClearHighlight, and extended ResetHighlight to remove both tags.
