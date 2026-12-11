@@ -172,6 +172,7 @@ Private Sub ResetHighlight()
     Dim ws As Worksheet
     If TypeName(ActiveSheet) <> "Worksheet" Then Exit Sub
     Set ws = ActiveSheet
+    RestoreFilteredRows ws
     ClearHighlight ws
     ClearHighlight ws, ROW_TAG
 End Sub

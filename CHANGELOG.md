@@ -1,5 +1,12 @@
 # Change log
 
+## 2026-12-11 — Add Filter by Text
+- Added Filter by Text menu action, a literal case-sensitive search of one contiguous column range, hiding visible nonmatching rows only when there is at least one visible match.
+- Bulk Value2, visible-area snapshot, consecutive row runs, address batching, and session-only per-worksheet restoration through Ctrl+Alt+R. Re-running restores earlier tool hides on the sheet first. No changes to AutoFilter criteria or existing highlights.
+- Whole-column selections restricted to UsedRange; accepts 2-50,000 rows and rejects protected sheets. Includes blanks as nonmatches and searches raw cell values, not displayed formatting; vertically merged cells are not grouped.
+- Reset before saving/closing/VBA reset and avoid sorting or changing other filters/row visibility while tool active. No persistent tracking is written to workbooks.
+- Status: committed; remote compilation, runtime verification and performance benchmark pending.
+
 ## 2026-12-11 — Remove Check Border
 - Removed CheckBorder menu item, procedure, tag and reset registration at user request.
 - Restored Module1 and modToolsMenu exactly to commit 657de8c, preserving the user-confirmed CheckRow reset and existing text search.

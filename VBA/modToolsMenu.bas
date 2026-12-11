@@ -1,5 +1,7 @@
 Option Explicit
 
+Private hiddenRows As Collection
+
 Sub ShowTools()
     Dim m As CommandBar
 
@@ -14,6 +16,10 @@ Sub ShowTools()
         .Caption = "Check Row - Missing Text"
         .FaceId = 487
         .OnAction = "'" & ThisWorkbook.Name & "'!CheckRow"
+    End With
+    With m.Controls.Add(msoControlButton)
+        .Caption = "Filter by Text"
+        .OnAction = "'" & ThisWorkbook.Name & "'!FilterByText"
     End With
     m.ShowPopup
 End Sub
@@ -101,4 +107,113 @@ Private Sub PaintRows(rg As Range)
         .StopIfTrue = False
         .SetFirstPriority
     End With
+End Sub
+
+Sub FilterByText()
+    Dim rg As Range, ws As Worksheet, vis As Range, part As Range
+    Dim a As Variant, k As Variant, i As Long, last As Long
+    Dim s As Long, n As Long, keep As Boolean
+    Dim buf As String, old As Boolean, msg As String
+    Dim chunks As New Collection
+
+    If TypeName(Selection) <> "Range" Then Exit Sub
+    Set rg = Selection
+    If rg.Areas.Count <> 1 Or rg.Columns.Count <> 1 Then
+        MsgBox "Select a range in one column"
+        Exit Sub
+    End If
+    Set ws = rg.Worksheet
+    If rg.Rows.Count = ws.Rows.Count Then
+        Set rg = Intersect(rg, ws.UsedRange)
+    End If
+    If rg Is Nothing Then Exit Sub
+    If rg.Rows.Count < 2 Or rg.Rows.Count > 50000 Then
+        MsgBox "Select 2-50000 rows"
+        Exit Sub
+    End If
+    If ws.ProtectContents Then
+        MsgBox "Sheet is protected"
+        Exit Sub
+    End If
+
+    k = Application.InputBox("Keep rows containing:", "Filter by Text", Type:=2)
+    If VarType(k) = vbBoolean Then Exit Sub
+    If Len(k) = 0 Then Exit Sub
+
+    old = Application.ScreenUpdating
+    On Error GoTo Failed
+    Application.ScreenUpdating = False
+    RestoreFilteredRows ws
+
+    a = rg.Value2
+    On Error Resume Next
+    Set vis = Intersect(rg, rg.SpecialCells(xlCellTypeVisible))
+    On Error GoTo Failed
+    If Not vis Is Nothing Then
+        For Each part In vis.Areas
+            last = part.Row - rg.Row + part.Rows.Count
+            For i = part.Row - rg.Row + 1 To last + 1
+                keep = True
+                If i <= last Then
+                    keep = False
+                    If Not IsError(a(i, 1)) Then
+                        keep = InStr(1, CStr(a(i, 1)), k, vbBinaryCompare) > 0
+                    End If
+                    If keep Then n = n + 1
+                End If
+
+                If Not keep Then
+                    If s = 0 Then s = i
+                ElseIf s > 0 Then
+                    buf = buf & "," & (rg.Row + s - 1) & ":" & (rg.Row + i - 2)
+                    s = 0
+                    If Len(buf) >= 200 Then
+                        chunks.Add ws.Range(Mid$(buf, 2))
+                        buf = ""
+                    End If
+                End If
+            Next i
+        Next part
+    End If
+
+    If n > 0 Then
+        If Len(buf) > 0 Then chunks.Add ws.Range(Mid$(buf, 2))
+        If hiddenRows Is Nothing Then Set hiddenRows = New Collection
+        For Each part In chunks
+            hiddenRows.Add part
+            part.EntireRow.Hidden = True
+        Next part
+    End If
+
+    Application.ScreenUpdating = old
+    MsgBox n & " matching visible rows"
+    Exit Sub
+Failed:
+    msg = Err.Description
+    On Error Resume Next
+    Err.Clear
+    RestoreFilteredRows ws
+    If Err.Number <> 0 Then msg = msg & vbCrLf & "Reset failed. Retry Ctrl+Alt+R."
+    Application.ScreenUpdating = old
+    MsgBox msg
+End Sub
+
+Public Sub RestoreFilteredRows(ws As Worksheet)
+    Dim i As Long, rg As Range, owner As Worksheet
+    If hiddenRows Is Nothing Then Exit Sub
+    For i = hiddenRows.Count To 1 Step -1
+        Set rg = Nothing
+        Set owner = Nothing
+        On Error Resume Next
+        Set rg = hiddenRows(i)
+        Set owner = rg.Parent
+        On Error GoTo 0
+        If owner Is Nothing Then
+            hiddenRows.Remove i
+        ElseIf owner Is ws Then
+            rg.EntireRow.Hidden = False
+            hiddenRows.Remove i
+        End If
+    Next i
+    If hiddenRows.Count = 0 Then Set hiddenRows = Nothing
 End Sub
