@@ -1,5 +1,11 @@
 # Change log
 
+## 2026-12-11 — Remove Check Border
+- Removed CheckBorder menu item, procedure, tag and reset registration at user request.
+- Restored Module1 and modToolsMenu exactly to commit 657de8c, preserving the user-confirmed CheckRow reset and existing text search.
+- Restored active feature documentation; retained the historical Check Border entries and commits for reference.
+- If CheckBorder was applied on the remote computer, clear its tagged red highlights before removing the code. Remote rollback is not yet confirmed.
+
 ## 2026-12-11 — Flag any missing border
 - CheckBorder now highlights cells missing at least one of four outer borders, rather than only cells missing all four. Mixed edge styles are flagged conservatively for inspection.
 - Exit the edge loop at the first missing or mixed edge and change the final condition accordingly; update the count message to Missing border.

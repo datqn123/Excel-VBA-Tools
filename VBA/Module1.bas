@@ -2,7 +2,6 @@ Option Explicit
 
 Private Const HL_TAG As String = "=731902=731902"
 Public Const ROW_TAG As String = "=731903=731903"
-Public Const BORDER_TAG As String = "=731904=731904"
 
 Sub SetHotKey()
     Application.OnKey "^%q", "'Tools.xlam'!HighlightText"
@@ -144,10 +143,9 @@ Public Sub ClearHighlight(ws As Worksheet, Optional ByVal tag As String = HL_TAG
     End With
 End Sub
 
-Public Sub AddHighlight(ws As Worksheet, _
+Private Sub AddHighlight(ws As Worksheet, _
     ByRef addr As String, ByRef hits As Range, _
-    ByVal paint As Boolean, Optional ByVal tag As String = HL_TAG, _
-    Optional ByVal clr As Long = vbYellow)
+    ByVal paint As Boolean)
     If Len(addr) > 0 Then
         If hits Is Nothing Then
             Set hits = ws.Range(Mid$(addr, 2))
@@ -161,9 +159,9 @@ Public Sub AddHighlight(ws As Worksheet, _
     If Not paint Then Exit Sub
     If hits Is Nothing Then Exit Sub
 
-    With hits.Areas(1).FormatConditions.Add(xlExpression, , tag)
+    With hits.Areas(1).FormatConditions.Add(xlExpression, , HL_TAG)
         .ModifyAppliesToRange hits
-        .Interior.Color = clr
+        .Interior.Color = vbYellow
         .StopIfTrue = False
         .SetFirstPriority
     End With
@@ -176,5 +174,4 @@ Private Sub ResetHighlight()
     Set ws = ActiveSheet
     ClearHighlight ws
     ClearHighlight ws, ROW_TAG
-    ClearHighlight ws, BORDER_TAG
 End Sub

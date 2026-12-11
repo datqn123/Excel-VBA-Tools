@@ -15,10 +15,6 @@ Sub ShowTools()
         .FaceId = 487
         .OnAction = "'" & ThisWorkbook.Name & "'!CheckRow"
     End With
-    With m.Controls.Add(msoControlButton)
-        .Caption = "Check Border"
-        .OnAction = "'" & ThisWorkbook.Name & "'!CheckBorder"
-    End With
     m.ShowPopup
 End Sub
 
@@ -105,58 +101,4 @@ Private Sub PaintRows(rg As Range)
         .StopIfTrue = False
         .SetFirstPriority
     End With
-End Sub
-
-Sub CheckBorder()
-    Dim rg As Range, c As Range, p As Range
-    Dim ws As Worksheet, hits As Range
-    Dim e As Long, n As Long, v As Variant
-    Dim addr As String, old As Boolean
-
-    If TypeName(Selection) <> "Range" Then Exit Sub
-    Set rg = Selection
-    If rg.Areas.Count > 1 Then Exit Sub
-    If rg.CountLarge > 50000 Then
-        MsgBox "Selection is too large (max 50000 cells)"
-        Exit Sub
-    End If
-
-    Set ws = rg.Worksheet
-    old = Application.ScreenUpdating
-    On Error GoTo Failed
-    Application.ScreenUpdating = False
-    ClearHighlight ws, BORDER_TAG
-
-    For Each c In rg.Cells
-        Set p = c
-        If c.MergeCells Then
-            Set p = c.MergeArea
-            If c.Row <> p.Row Or c.Column <> p.Column Then GoTo SkipCell
-            If Intersect(p, rg).CountLarge <> p.CountLarge Then GoTo SkipCell
-        End If
-
-        With p.Borders
-            For e = xlEdgeLeft To xlEdgeRight
-                v = .Item(e).LineStyle
-                If IsNull(v) Or v = xlNone Then Exit For
-            Next e
-        End With
-
-        If e <= xlEdgeRight Then
-            addr = addr & "," & p.Address(0, 0)
-            n = n + 1
-            If Len(addr) >= 200 Or n Mod 256 = 0 Then
-                AddHighlight ws, addr, hits, n Mod 256 = 0, BORDER_TAG, vbRed
-            End If
-        End If
-SkipCell:
-    Next c
-
-    AddHighlight ws, addr, hits, True, BORDER_TAG, vbRed
-    Application.ScreenUpdating = old
-    MsgBox "Missing border: " & n
-    Exit Sub
-Failed:
-    Application.ScreenUpdating = old
-    MsgBox Err.Description
 End Sub
