@@ -111,24 +111,17 @@ End Sub
 
 Sub FilterByText()
     Dim rg As Range, ws As Worksheet, vis As Range, part As Range
-    Dim a As Variant, k As Variant, i As Long, last As Long
+    Dim a As Variant, k As Variant, i As Long, j As Long, last As Long
     Dim s As Long, n As Long, keep As Boolean
     Dim buf As String, old As Boolean, msg As String
     Dim chunks As New Collection
 
-    If TypeName(Selection) <> "Range" Then Exit Sub
-    Set rg = Selection
-    If rg.Areas.Count <> 1 Or rg.Columns.Count <> 1 Then
-        MsgBox "Select a range in one column"
-        Exit Sub
-    End If
-    Set ws = rg.Worksheet
-    If rg.Rows.Count = ws.Rows.Count Then
-        Set rg = Intersect(rg, ws.UsedRange)
-    End If
-    If rg Is Nothing Then Exit Sub
-    If rg.Rows.Count < 2 Or rg.Rows.Count > 50000 Then
-        MsgBox "Select 2-50000 rows"
+    If TypeName(ActiveSheet) <> "Worksheet" Then Exit Sub
+    Set ws = ActiveSheet
+    Set rg = ws.UsedRange
+    If rg.Rows.Count < 2 Then Exit Sub
+    If rg.Rows.Count > 50000 Or rg.CountLarge > 1000000 Then
+        MsgBox "Used range is too large"
         Exit Sub
     End If
     If ws.ProtectContents Then
@@ -146,9 +139,16 @@ Sub FilterByText()
     RestoreFilteredRows ws
 
     a = rg.Value2
-    On Error Resume Next
-    Set vis = Intersect(rg, rg.SpecialCells(xlCellTypeVisible))
-    On Error GoTo Failed
+
+    For j = 1 To ws.Columns.Count
+        If Not ws.Columns(j).Hidden Then Exit For
+    Next j
+
+    If j <= ws.Columns.Count Then
+        On Error Resume Next
+        Set vis = ws.Cells(rg.Row, j).Resize(rg.Rows.Count).SpecialCells(xlCellTypeVisible)
+        On Error GoTo Failed
+    End If
     If Not vis Is Nothing Then
         For Each part In vis.Areas
             last = part.Row - rg.Row + part.Rows.Count
@@ -156,9 +156,12 @@ Sub FilterByText()
                 keep = True
                 If i <= last Then
                     keep = False
-                    If Not IsError(a(i, 1)) Then
-                        keep = InStr(1, CStr(a(i, 1)), k, vbBinaryCompare) > 0
-                    End If
+                    For j = 1 To UBound(a, 2)
+                        If Not IsError(a(i, j)) Then
+                            keep = InStr(1, CStr(a(i, j)), k, vbBinaryCompare) > 0
+                            If keep Then Exit For
+                        End If
+                    Next j
                     If keep Then n = n + 1
                 End If
 

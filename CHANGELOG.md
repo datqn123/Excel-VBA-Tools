@@ -1,5 +1,11 @@
 # Change log
 
+## 2026-12-11 — Filter by Text across the active worksheet
+- Removed the single-column selection requirement. Reads the active sheet's UsedRange and keeps a row when any cell value contains the literal search text, stopping the row scan at the first match.
+- Enumerates visible rows using one non-hidden worksheet column, avoiding duplicate row processing when data columns are hidden. All UsedRange columns are searched, including hidden columns.
+- Retained row limit of 50,000 and added a 1,000,000-cell guard for bulk reads; formatted empty cells may inflate UsedRange. Rows outside UsedRange remain unchanged, and headers are not automatically exempt.
+- Existing menu, Ctrl+Alt+R restore, tracking, and zero-match safeguards unchanged. Remote verification pending.
+
 ## 2026-12-11 — Add Filter by Text
 - Added Filter by Text menu action, a literal case-sensitive search of one contiguous column range, hiding visible nonmatching rows only when there is at least one visible match.
 - Bulk Value2, visible-area snapshot, consecutive row runs, address batching, and session-only per-worksheet restoration through Ctrl+Alt+R. Re-running restores earlier tool hides on the sheet first. No changes to AutoFilter criteria or existing highlights.
