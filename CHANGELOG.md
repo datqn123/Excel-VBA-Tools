@@ -1,5 +1,10 @@
 # Change log
 
+## 2026-12-11 — Flag any missing border
+- CheckBorder now highlights cells missing at least one of four outer borders, rather than only cells missing all four. Mixed edge styles are flagged conservatively for inspection.
+- Exit the edge loop at the first missing or mixed edge and change the final condition accordingly; update the count message to Missing border.
+- Existing range limit, merge handling, batching, and reset behavior unchanged. Remote verification pending.
+
 ## 2026-12-11 — Add Check Border tool
 - Added CheckBorder to Ctrl+Alt+M. Highlights cells whose four direct outer edges have no border in red, including empty cells; gridlines and diagonal/conditional-format-only borders are excluded from detection. Fully selected merged areas are checked once, partial merges skipped.
 - Reuses AddHighlight with optional tag and color; text search defaults unchanged. Batches up to 256 results and caps the selected range at 50,000 physical cells to limit work on a weak PC.

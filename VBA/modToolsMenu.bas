@@ -138,11 +138,11 @@ Sub CheckBorder()
         With p.Borders
             For e = xlEdgeLeft To xlEdgeRight
                 v = .Item(e).LineStyle
-                If IsNull(v) Or v <> xlNone Then Exit For
+                If IsNull(v) Or v = xlNone Then Exit For
             Next e
         End With
 
-        If e > xlEdgeRight Then
+        If e <= xlEdgeRight Then
             addr = addr & "," & p.Address(0, 0)
             n = n + 1
             If Len(addr) >= 200 Or n Mod 256 = 0 Then
@@ -154,7 +154,7 @@ SkipCell:
 
     AddHighlight ws, addr, hits, True, BORDER_TAG, vbRed
     Application.ScreenUpdating = old
-    MsgBox "No border: " & n
+    MsgBox "Missing border: " & n
     Exit Sub
 Failed:
     Application.ScreenUpdating = old

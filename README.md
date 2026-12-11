@@ -18,7 +18,7 @@ CheckRow now applies tagged conditional formatting instead of overwriting cell f
 
 ## Check Border (2026-12-11)
 
-Select a contiguous range (up to 50,000 physical cells), open Ctrl+Alt+M and choose Check Border. Cells with no direct border on all four outside edges are highlighted red using tagged conditional formatting. Empty cells are included; gridlines, diagonal lines and borders supplied only by conditional formatting are not counted. A fully selected merged area is checked once using its outer edges, and partially selected merged areas are skipped. Run again to replace earlier border results on the same sheet. Ctrl+Alt+R clears all three tool highlights. Committed; remote testing pending.
+Select a contiguous range (up to 50,000 physical cells), open Ctrl+Alt+M and choose Check Border. Cells missing at least one of the four direct outside borders are highlighted red using tagged conditional formatting. Mixed edge styles (Null), which can occur in merged areas, are conservatively flagged for inspection. Empty cells are included; gridlines, diagonal lines and borders supplied only by conditional formatting are not counted. A fully selected merged area is checked once using its outer edges, and partially selected merged areas are skipped. Run again to replace earlier border results on the same sheet. Ctrl+Alt+R clears all three tool highlights. Committed; remote testing pending.
 
 ## Shortcuts
 - Ctrl+Alt+Q: highlight text
