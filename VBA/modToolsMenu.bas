@@ -41,6 +41,7 @@ Sub CheckRow()
     old = Application.ScreenUpdating
     On Error GoTo Fail
     Application.ScreenUpdating = False
+    ClearHighlight rg.Worksheet, ROW_TAG
 
     a = rg.Value2
 
@@ -70,7 +71,7 @@ Sub CheckRow()
         ElseIf s > 0 Then
             adr = rg.Rows(s).Resize(i - s).Address
             If Len(buf) + Len(adr) > 230 Then
-                rg.Worksheet.Range(buf).Interior.Color = vbYellow
+                PaintRows rg.Worksheet.Range(buf)
                 buf = ""
             End If
 
@@ -81,7 +82,7 @@ Sub CheckRow()
     Next i
 
     If Len(buf) > 0 Then
-        rg.Worksheet.Range(buf).Interior.Color = vbYellow
+        PaintRows rg.Worksheet.Range(buf)
     End If
 
     Application.ScreenUpdating = old
@@ -91,4 +92,13 @@ Fail:
     Application.ScreenUpdating = old
     MsgBox Err.Description
 
+End Sub
+
+Private Sub PaintRows(rg As Range)
+    With rg.Areas(1).FormatConditions.Add(xlExpression, , ROW_TAG)
+        .ModifyAppliesToRange rg
+        .Interior.Color = vbYellow
+        .StopIfTrue = False
+        .SetFirstPriority
+    End With
 End Sub

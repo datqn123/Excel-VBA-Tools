@@ -12,10 +12,14 @@ Three modules were transcribed from seven screenshots of the VBA Editor. The vis
 | [Module1.bas](VBA/Module1.bas) | Search highlighting, navigation, reset and shortcut setup |
 | [modToolsMenu.bas](VBA/modToolsMenu.bas) | Tools popup and missing-text row checker |
 
+## Current change (2026-12-11)
+
+CheckRow now applies tagged conditional formatting instead of overwriting cell fills. Ctrl+Alt+R removes both search and CheckRow highlights, revealing original formatting. CheckRow clears its previous row highlights before a new scan; search navigation remains limited to search hits. Committed change; remote Excel installation and runtime tests are pending.
+
 ## Shortcuts
 - Ctrl+Alt+Q: highlight text
 - Ctrl+Alt+W: next highlighted cell
-- Ctrl+Alt+R: reset search highlight
+- Ctrl+Alt+R: reset search and CheckRow highlights on the active worksheet
 - Ctrl+Alt+M: show tools menu
 
 See [shortcut registry](Docs/SHORTCUTS.md), [codebase status](Docs/CODEBASE_STATUS.md), [sync workflow](Docs/SYNC_WORKFLOW.md) and [change log](CHANGELOG.md).

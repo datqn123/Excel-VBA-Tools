@@ -1,6 +1,7 @@
 Option Explicit
 
 Private Const HL_TAG As String = "=731902=731902"
+Public Const ROW_TAG As String = "=731903=731903"
 
 Sub SetHotKey()
     Application.OnKey "^%q", "'Tools.xlam'!HighlightText"
@@ -129,12 +130,12 @@ Failed:
     MsgBox Err.Description, vbExclamation
 End Sub
 
-Private Sub ClearHighlight(ws As Worksheet)
+Public Sub ClearHighlight(ws As Worksheet, Optional ByVal tag As String = HL_TAG)
     Dim i As Long
     With ws.Cells.FormatConditions
         For i = .Count To 1 Step -1
             If .Item(i).Type = xlExpression Then
-                If .Item(i).Formula1 = HL_TAG Then
+                If .Item(i).Formula1 = tag Then
                     .Item(i).Delete
                 End If
             End If
@@ -172,4 +173,5 @@ Private Sub ResetHighlight()
     If TypeName(ActiveSheet) <> "Worksheet" Then Exit Sub
     Set ws = ActiveSheet
     ClearHighlight ws
+    ClearHighlight ws, ROW_TAG
 End Sub
