@@ -173,12 +173,25 @@ Private Sub AddHighlight(ws As Worksheet, _
 End Sub
 
 Private Sub ResetHighlight()
-    Dim ws As Worksheet
+    Dim ws As Worksheet, c As Range
+    Dim oldCol As Long
     If TypeName(ActiveSheet) <> "Worksheet" Then Exit Sub
     Set ws = ActiveSheet
+    Set c = ActiveCell
+    oldCol = ActiveWindow.ScrollColumn
     RestoreFilteredRows ws
     ClearHighlight ws
     ClearHighlight ws, ROW_TAG
+    FollowCell c, oldCol
+End Sub
+
+Public Sub FollowCell(ByVal c As Range, ByVal oldCol As Long)
+    On Error Resume Next
+    If oldCol = 0 Then Exit Sub
+    If Not c.Worksheet Is ActiveSheet Then Exit Sub
+    If c.EntireRow.Hidden Then Exit Sub
+    Application.Goto c, True
+    ActiveWindow.ScrollColumn = oldCol
 End Sub
 
 Public Sub FillYellow()

@@ -1,5 +1,10 @@
 # Change log
 
+## 2026-12-14 — Follow the active cell after filter and reset
+- Capture the target cell and horizontal scroll position before hiding rows; capture the current active cell and scroll position before Ctrl+Alt+R restores rows.
+- On normal completion, use the shared FollowCell helper (Application.Goto with Scroll=True, then restore ScrollColumn). Off-sheet calls and hidden target rows skip navigation; errors during navigation do not roll back filter state.
+- Existing block filtering, highlights, reset and hotkeys are unchanged. The cell is reselected rather than preserving a multi-cell selection; freeze/split panes may constrain scrolling. Remote Excel verification pending.
+
 ## 2026-12-14 — Silent filter completion
 - Remove the visible-rows-kept result MsgBox from ApplyTextFilter. Successful and zero-match completion no longer require dismissing a popup; preserve validation and error messages.
 - Keep filtering, highlighting, reset behavior, menu and internal match count unchanged. Remote verification pending.

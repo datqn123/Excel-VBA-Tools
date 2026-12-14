@@ -126,6 +126,7 @@ Public Sub ApplyTextFilter(ByVal target As Range, ByVal k As String)
     Dim rg As Range, ws As Worksheet, vis As Range, part As Range
     Dim a As Variant, i As Long, j As Long, last As Long
     Dim s As Long, n As Long, keep As Boolean
+    Dim oldCol As Long
     Dim buf As String, old As Boolean, msg As String
     Dim chunks As New Collection
 
@@ -134,6 +135,7 @@ Public Sub ApplyTextFilter(ByVal target As Range, ByVal k As String)
     old = Application.ScreenUpdating
     On Error GoTo Failed
     Set ws = target.Worksheet
+    If ws Is ActiveSheet Then oldCol = ActiveWindow.ScrollColumn
     Set rg = Intersect(ws.UsedRange.EntireRow, ws.Columns(target.Column))
     If rg.Rows.Count < 2 Then Exit Sub
     If rg.Rows.Count > 50000 Or rg.CountLarge > 1000000 Then
@@ -223,6 +225,7 @@ Public Sub ApplyTextFilter(ByVal target As Range, ByVal k As String)
         ClearHighlight ws, FILTER_TAG
     End If
 
+    FollowCell target, oldCol
     Application.ScreenUpdating = old
     Exit Sub
 Failed:
