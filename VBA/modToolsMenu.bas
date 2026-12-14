@@ -224,7 +224,6 @@ Public Sub ApplyTextFilter(ByVal target As Range, ByVal k As String)
     End If
 
     Application.ScreenUpdating = old
-    MsgBox n & " visible rows kept"
     Exit Sub
 Failed:
     msg = Err.Description

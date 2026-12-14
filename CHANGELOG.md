@@ -1,5 +1,9 @@
 # Change log
 
+## 2026-12-14 — Silent filter completion
+- Remove the visible-rows-kept result MsgBox from ApplyTextFilter. Successful and zero-match completion no longer require dismissing a popup; preserve validation and error messages.
+- Keep filtering, highlighting, reset behavior, menu and internal match count unchanged. Remote verification pending.
+
 ## 2026-12-14 — Numeric menu accelerators
 - Prefix the two existing QuickTools captions with &1 and &2 for keyboard menu access. Intended workflow: Ctrl+Alt+M, release modifiers, press 1 for CheckRow or 2 for FilterByText. No new global bindings or algorithm changes. Actual accelerator behavior in remote Excel pending verification.
 
