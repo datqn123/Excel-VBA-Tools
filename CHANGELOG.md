@@ -1,5 +1,11 @@
 # Change log
 
+## 2026-12-14 — Modeless filter input
+- Replace the modal Filter by Text InputBox with a compact modeless UserForm (frmFilter). Capture ActiveCell when opening; copy from other cells/sheets without retargeting the filter. Submit via cmdFilter_Click; the worker uses the captured Range.
+- Preserve the user-confirmed block algorithm and Ctrl+Alt+R restoration. Close/uninstall unloads the form. No Windows APIs or clipboard libraries.
+- Add form code-pane source and manual designer instructions; no native .frm/.frx export is supplied. Create the form before compiling the module changes.
+- Remote compilation and copy/paste/target-capture acceptance tests pending.
+
 ## 2026-12-14 — Confirm block filtering
 - User reported the whole-row blank boundary version (653543f) works in remote Excel.
 - Record this version as the user-confirmed baseline for further changes. Documentation only; no VBA changes. Full regression, reset-specific testing for this version, and performance benchmarks remain undocumented.

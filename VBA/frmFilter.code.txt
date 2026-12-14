@@ -1,0 +1,12 @@
+Option Explicit
+
+Public TargetCell As Range
+
+Private Sub cmdFilter_Click()
+    Dim target As Range, k As String
+    Set target = TargetCell
+    k = txtKey.Value
+    If Len(k) = 0 Then Exit Sub
+    Unload Me
+    ApplyTextFilter target, k
+End Sub

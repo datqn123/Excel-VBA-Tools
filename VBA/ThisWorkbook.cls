@@ -11,6 +11,7 @@ Private Sub Workbook_AddinInstall()
 End Sub
 
 Private Sub Workbook_AddinUninstall()
+    Unload frmFilter
     Application.OnKey "^%q"
     Application.OnKey "^%w"
     Application.OnKey "^%r"
@@ -18,6 +19,7 @@ Private Sub Workbook_AddinUninstall()
 End Sub
 
 Private Sub Workbook_BeforeClose(Cancel As Boolean)
+    Unload frmFilter
     Application.OnKey "^%q"
     Application.OnKey "^%w"
     Application.OnKey "^%r"

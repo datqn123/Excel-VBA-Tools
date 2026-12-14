@@ -110,15 +110,27 @@ Private Sub PaintRows(rg As Range)
 End Sub
 
 Sub FilterByText()
+    If TypeName(ActiveSheet) <> "Worksheet" Then Exit Sub
+    Load frmFilter
+    Set frmFilter.TargetCell = ActiveCell
+    frmFilter.txtKey.Value = ""
+    frmFilter.Caption = "Filter - " & ActiveCell.Address(0, 0, xlA1, True)
+    If Not frmFilter.Visible Then frmFilter.Show vbModeless
+End Sub
+
+Public Sub ApplyTextFilter(ByVal target As Range, ByVal k As String)
     Dim rg As Range, ws As Worksheet, vis As Range, part As Range
-    Dim a As Variant, k As Variant, i As Long, j As Long, last As Long
+    Dim a As Variant, i As Long, j As Long, last As Long
     Dim s As Long, n As Long, keep As Boolean
     Dim buf As String, old As Boolean, msg As String
     Dim chunks As New Collection
 
-    If TypeName(ActiveSheet) <> "Worksheet" Then Exit Sub
-    Set ws = ActiveSheet
-    Set rg = Intersect(ws.UsedRange.EntireRow, ws.Columns(ActiveCell.Column))
+    If target Is Nothing Then Exit Sub
+    If Len(k) = 0 Then Exit Sub
+    old = Application.ScreenUpdating
+    On Error GoTo Failed
+    Set ws = target.Worksheet
+    Set rg = Intersect(ws.UsedRange.EntireRow, ws.Columns(target.Column))
     If rg.Rows.Count < 2 Then Exit Sub
     If rg.Rows.Count > 50000 Or rg.CountLarge > 1000000 Then
         MsgBox "Used range is too large"
@@ -129,12 +141,6 @@ Sub FilterByText()
         Exit Sub
     End If
 
-    k = Application.InputBox("Keep rows containing:", "Filter by Text", Type:=2)
-    If VarType(k) = vbBoolean Then Exit Sub
-    If Len(k) = 0 Then Exit Sub
-
-    old = Application.ScreenUpdating
-    On Error GoTo Failed
     Application.ScreenUpdating = False
     RestoreFilteredRows ws
 
@@ -207,7 +213,7 @@ Failed:
     msg = Err.Description
     On Error Resume Next
     Err.Clear
-    RestoreFilteredRows ws
+    If Not ws Is Nothing Then RestoreFilteredRows ws
     If Err.Number <> 0 Then msg = msg & vbCrLf & "Reset failed. Retry Ctrl+Alt+R."
     Application.ScreenUpdating = old
     MsgBox msg
