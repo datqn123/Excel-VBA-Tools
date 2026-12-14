@@ -1,4 +1,6 @@
-# Modeless Filter by Text dialog
+# Modeless Filter by Text dialog (legacy)
+
+As of the direct-cell invocation change, the Filter by Text menu uses ActiveCell.Value2 immediately rather than opening this form. These instructions document the retained legacy form; no new form changes are required for the direct-cell feature. Keep the existing form and lifecycle cleanup in the current add-in.
 
 The UserForm designer binary (.frx) is not available in this code-pane snapshot repository. Create the form manually in the existing Tools.xlam project before applying the module changes. No additional references, Windows APIs, or clipboard APIs are needed.
 

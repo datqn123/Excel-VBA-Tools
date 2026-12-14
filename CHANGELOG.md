@@ -1,5 +1,11 @@
 # Change log
 
+## 2026-12-14 — Filter directly using the active cell value
+- User confirmed the filter cross-highlight works in remote Excel (6545233).
+- Replace only FilterByText with direct ActiveCell.Value2 capture and call ApplyTextFilter. Skip errors and empty/ordinary-space-only values, preserving any current filter on such input. Use the full untrimmed string value for the existing case-sensitive substring match.
+- Retain the verified block and cross-highlight worker, reset, menu, result message and legacy form/lifecycle code. No new hotkeys or form edits required.
+- Direct-cell invocation committed; remote compile/runtime verification pending.
+
 ## 2026-12-14 — Filter cross-highlight
 - Add temporary yellow conditional formatting to the filter column over the used row span and horizontally from column A through the target column on each actual visible matching row. No horizontal highlight for description-only rows. Preserve the verified block-selection algorithm.
 - Batch horizontal addresses before marking the in-memory array; reuse PaintRows with an optional FILTER_TAG. Existing ROW_TAG default is unchanged.

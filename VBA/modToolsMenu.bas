@@ -111,13 +111,15 @@ Private Sub PaintRows(rg As Range, Optional ByVal tag As String = ROW_TAG)
 End Sub
 
 Sub FilterByText()
+    Dim c As Range, k As Variant
+
     If TypeName(ActiveSheet) <> "Worksheet" Then Exit Sub
-    Load frmFilter
-    Set frmFilter.TargetCell = ActiveCell
-    frmFilter.txtKey.Value = ""
-    frmFilter.Caption = "Filter - " & ActiveCell.Address(0, 0, xlA1, True)
-    If Not frmFilter.Visible Then frmFilter.Show vbModeless
-    frmFilter.txtKey.SetFocus
+    Set c = ActiveCell
+    k = c.Value2
+    If IsError(k) Then Exit Sub
+    If Len(Trim$(CStr(k))) = 0 Then Exit Sub
+
+    ApplyTextFilter c, CStr(k)
 End Sub
 
 Public Sub ApplyTextFilter(ByVal target As Range, ByVal k As String)
