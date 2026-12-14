@@ -7,6 +7,7 @@ Private Sub cmdFilter_Click()
     Set target = TargetCell
     k = txtKey.Value
     If Len(k) = 0 Then Exit Sub
+    Me.Hide
     Unload Me
     ApplyTextFilter target, k
 End Sub

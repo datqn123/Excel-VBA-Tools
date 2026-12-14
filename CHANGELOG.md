@@ -1,5 +1,10 @@
 # Change log
 
+## 2026-12-14 — Focus and dismiss the modeless filter dialog
+- User reported the textbox did not receive initial focus and the popup did not close after filtering. Call txtKey.SetFocus after the modeless Show; document designer tab order and enabled controls.
+- Explicitly hide the form before the existing Unload Me and ApplyTextFilter calls. Nonempty input closes before processing; empty input leaves the form open.
+- Filter worker and captured target unchanged. Remote acceptance tests pending.
+
 ## 2026-12-14 — Modeless filter input
 - Replace the modal Filter by Text InputBox with a compact modeless UserForm (frmFilter). Capture ActiveCell when opening; copy from other cells/sheets without retargeting the filter. Submit via cmdFilter_Click; the worker uses the captured Range.
 - Preserve the user-confirmed block algorithm and Ctrl+Alt+R restoration. Close/uninstall unloads the form. No Windows APIs or clipboard libraries.

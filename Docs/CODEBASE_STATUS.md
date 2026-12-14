@@ -23,7 +23,7 @@ Baseline source: seven user-provided VBA Editor screenshots, 2026-12-11.
 - ThisWorkbook registers shortcuts on open/install, releases them on uninstall/close, and unloads frmFilter on uninstall/close.
 
 ## Verification
-The modeless dialog code and setup guide are committed; the form must be created manually in the remote VBE. Copy/paste, target capture, close/uninstall and compilation have not been tested in Excel. The earlier user-confirmed block-filter algorithm remains unchanged.
+The user reported initial textbox focus and popup dismissal problems in remote Excel. The launcher now calls txtKey.SetFocus after Show, and the click handler explicitly hides and unloads before filtering. The setup guide documents tab order. The fix is committed but awaits remote testing; copy/paste, target capture, close/uninstall and compilation are not independently verified. The earlier user-confirmed block-filter algorithm remains unchanged.
 
 User reported the active-column Filter by Text version worked on 2026-12-14. The adjacent-column description extension did not meet the user's needs. The user confirmed the whole-row blank boundary replacement (commit 653543f) worked on 2026-12-14 in remote Excel. ChatGPT has not independently compiled, run, or benchmarked it; other regression tests and reset-specific testing of this version are not documented. Its Ctrl+Alt+R restoration call precedes the existing highlight cleanup.
 

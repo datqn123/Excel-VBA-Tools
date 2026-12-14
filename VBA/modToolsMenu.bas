@@ -116,6 +116,7 @@ Sub FilterByText()
     frmFilter.txtKey.Value = ""
     frmFilter.Caption = "Filter - " & ActiveCell.Address(0, 0, xlA1, True)
     If Not frmFilter.Visible Then frmFilter.Show vbModeless
+    frmFilter.txtKey.SetFocus
 End Sub
 
 Public Sub ApplyTextFilter(ByVal target As Range, ByVal k As String)
