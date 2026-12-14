@@ -23,14 +23,14 @@ No selection is required. Ctrl+Alt+M -> Filter by Text opens a modeless UserForm
 
 ## Quick Fill (2026-12-14)
 
-Select cells and press Ctrl+Alt+1 (yellow, #FFFF00), 2 (red, #FF0000), 3 (green, #00B050), or 4 (orange, #FFA500), using the top-row number keys. The VBA macro sets solid direct fill on each selected area, overwriting its existing direct fill. It does not change cell values or borders; existing conditional formatting may obscure the new fill. Hidden rows/cells included in the selection are also affected. Ctrl+Alt+R removes tool highlights, not Quick Fill colors. The change is saved with the workbook; VBA edits may clear Excel's Undo history. Run SetHotKey once after editing or reopen the add-in. New bindings are released on add-in uninstall/close. No background loop, per-cell scan, or additional form; large selections can still take time and add formatting overhead. New shortcuts are application-wide and can override other bindings. Committed; remote verification pending.
+Select cells and press Ctrl+Alt+A (yellow, #FFFF00), S (red, #FF0000), D (green, #00B050), or F (orange, #FFA500). If the former number-key shortcuts were registered, run the old ClearFillKeys before editing or restart Excel after migration. The VBA macro sets solid direct fill on each selected area, overwriting its existing direct fill. It does not change cell values or borders; existing conditional formatting may obscure the new fill. Hidden rows/cells included in the selection are also affected. Ctrl+Alt+R removes tool highlights, not Quick Fill colors. The change is saved with the workbook; VBA edits may clear Excel's Undo history. Run SetHotKey once after editing or reopen the add-in. New bindings are released on add-in uninstall/close. No background loop, per-cell scan, or additional form; large selections can still take time and add formatting overhead. New shortcuts are application-wide and can override other bindings. Committed; remote verification pending.
 
 ## Shortcuts
 - Ctrl+Alt+Q: highlight text
 - Ctrl+Alt+W: next highlighted cell
 - Ctrl+Alt+R: reset search/CheckRow highlights and restore Filter by Text rows on the active worksheet
 - Ctrl+Alt+M: show tools menu
-- Ctrl+Alt+1/2/3/4: direct yellow/red/green/orange fill
+- Ctrl+Alt+A/S/D/F: direct yellow/red/green/orange fill
 
 See [shortcut registry](Docs/SHORTCUTS.md), [codebase status](Docs/CODEBASE_STATUS.md), [sync workflow](Docs/SYNC_WORKFLOW.md) and [change log](CHANGELOG.md).
 

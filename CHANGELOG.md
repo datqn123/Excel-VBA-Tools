@@ -1,5 +1,10 @@
 # Change log
 
+## 2026-12-14 — Change Quick Fill hotkeys to A/S/D/F
+- Replace the numeric bindings with Ctrl+Alt+A (yellow), S (red), D (green), F (orange), in the original color order as requested.
+- Update ClearFillKeys to release the new shortcuts; no change to the fill worker or other tools. If the previous numeric bindings were registered, run the old ClearFillKeys before editing or restart Excel after migration.
+- Remote verification pending.
+
 ## 2026-12-14 — Quick Fill color shortcuts
 - User confirmed the preceding popup focus/dismissal fix works in remote Excel (6393f63).
 - Register Ctrl+Alt+1/2/3/4 for yellow, red, green and orange direct solid fills. One shared QuickFill helper applies formatting per selected area without cell-by-cell loops; no popup or background processing.

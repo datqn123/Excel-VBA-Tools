@@ -7,10 +7,10 @@ Sub SetHotKey()
     Application.OnKey "^%q", "'Tools.xlam'!HighlightText"
     Application.OnKey "^%w", "'Tools.xlam'!NextHighlight"
     Application.OnKey "^%r", "'Tools.xlam'!ResetHighlight"
-    Application.OnKey "^%1", "'Tools.xlam'!FillYellow"
-    Application.OnKey "^%2", "'Tools.xlam'!FillRed"
-    Application.OnKey "^%3", "'Tools.xlam'!FillGreen"
-    Application.OnKey "^%4", "'Tools.xlam'!FillOrange"
+    Application.OnKey "^%a", "'Tools.xlam'!FillYellow"
+    Application.OnKey "^%s", "'Tools.xlam'!FillRed"
+    Application.OnKey "^%d", "'Tools.xlam'!FillGreen"
+    Application.OnKey "^%f", "'Tools.xlam'!FillOrange"
 End Sub
 
 Sub NextHighlight()
@@ -213,8 +213,8 @@ Failed:
 End Sub
 
 Public Sub ClearFillKeys()
-    Dim i As Long
-    For i = 1 To 4
-        Application.OnKey "^%" & i
-    Next i
+    Application.OnKey "^%a"
+    Application.OnKey "^%s"
+    Application.OnKey "^%d"
+    Application.OnKey "^%f"
 End Sub
