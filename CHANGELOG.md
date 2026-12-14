@@ -1,5 +1,12 @@
 # Change log
 
+## 2026-12-14 — Keep descriptions above matching rows
+- User confirmed the active-column filter worked and requested keeping descriptions above or beside the matching symbol, stopping at a blank row in the description column.
+- Read the adjacent right-hand column in bulk and make a single bottom-up pass through the two arrays. Mark contiguous nonblank preceding description rows for each visible match in the in-memory search array; no cell values are written.
+- Stop at a blank description value (including formula-empty and ordinary-space-only strings); a blank on the symbol row itself still permits the block above. Description errors are nonblank. Other columns are not checked for blankness. At the last column keep row-only matching.
+- Preserve previously hidden rows, the no-visible-match safeguard, and Ctrl+Alt+R tracking. Report the number of visible rows kept, including descriptions.
+- New extension committed; remote compile, runtime verification, and performance benchmark pending.
+
 ## 2026-12-11 — Filter by Text uses the active cell's column
 - User clarified that only the column currently pointed to should be searched. Replaced the source range with Intersect(ws.UsedRange.EntireRow, ws.Columns(ActiveCell.Column)). Other columns are ignored; no fixed column or range selection is needed.
 - One VBA line changed. Existing row batching, matching rules, range guards, and Ctrl+Alt+R restoration are retained. Read array contains only one column, reducing memory and search work on wide worksheets.
