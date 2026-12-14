@@ -12,6 +12,7 @@ End Sub
 
 Private Sub Workbook_AddinUninstall()
     Unload frmFilter
+    ClearFillKeys
     Application.OnKey "^%q"
     Application.OnKey "^%w"
     Application.OnKey "^%r"
@@ -20,6 +21,7 @@ End Sub
 
 Private Sub Workbook_BeforeClose(Cancel As Boolean)
     Unload frmFilter
+    ClearFillKeys
     Application.OnKey "^%q"
     Application.OnKey "^%w"
     Application.OnKey "^%r"

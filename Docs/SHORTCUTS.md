@@ -8,9 +8,13 @@ Source: `SetHotKey` and `ThisWorkbook` screenshots, 2026-12-11. These bindings a
 | Ctrl+Alt+W | ^%w | NextHighlight | Module1 |
 | Ctrl+Alt+R | ^%r | ResetHighlight | Module1 |
 | Ctrl+Alt+M | ^%m | ShowTools | modToolsMenu |
+| Ctrl+Alt+1 | ^%1 | FillYellow | Module1 |
+| Ctrl+Alt+2 | ^%2 | FillRed | Module1 |
+| Ctrl+Alt+3 | ^%3 | FillGreen | Module1 |
+| Ctrl+Alt+4 | ^%4 | FillOrange | Module1 |
 
-CheckRow and Filter by Text are available from Ctrl+Alt+M (ShowTools). Filter by Text opens a modeless UserForm, so worksheet selection and copying can continue while the dialog is displayed. It searches only the original ActiveCell column (captured at dialog launch) across that worksheet's UsedRange row span. Create frmFilter using Docs/FILTER_FORM_SETUP.md; popup change pending remote verification. It keeps each visible matching row and preceding rows up to but excluding the nearest completely empty physical worksheet row (CountA = 0). Only the active column is searched for the symbol. Ctrl+Alt+R now additionally calls RestoreFilteredRows on the active worksheet. User confirmed the active-column filter worked; the whole-row blank block extension was user-confirmed on 2026-12-14 (reset-specific testing for this version is not documented); reset before saving/closing because its hidden-row tracking exists only in VBA memory.
+CheckRow and Filter by Text are available from Ctrl+Alt+M (ShowTools). Filter by Text opens a modeless UserForm, so worksheet selection and copying can continue while the dialog is displayed. It searches only the original ActiveCell column (captured at dialog launch) across that worksheet's UsedRange row span. Create frmFilter using Docs/FILTER_FORM_SETUP.md; popup focus/dismissal fix user-confirmed on 2026-12-14. It keeps each visible matching row and preceding rows up to but excluding the nearest completely empty physical worksheet row (CountA = 0). Only the active column is searched for the symbol. Ctrl+Alt+R now additionally calls RestoreFilteredRows on the active worksheet. User confirmed the active-column filter worked; the whole-row blank block extension was user-confirmed on 2026-12-14 (reset-specific testing for this version is not documented); reset before saving/closing because its hidden-row tracking exists only in VBA memory.
 
 After the 2026-12-11 formatting fix, Ctrl+Alt+R is intended to remove both CheckRow and text-search highlights on the active sheet. Ctrl+Alt+W still navigates text-search hits only. New CheckRow runs clear previous CheckRow highlights without deleting text-search highlights. User confirmed the CheckRow reset works on 2026-12-11; other shortcut regression tests have not been independently verified.
 
-All four shortcut bindings are released by Workbook_AddinUninstall and Workbook_BeforeClose.
+All eight shortcut bindings are released by Workbook_AddinUninstall and Workbook_BeforeClose (ClearFillKeys releases the four Quick Fill bindings). The four color shortcuts are newly committed and await remote testing. They set direct solid fill in all selected areas and are not reversed by Ctrl+Alt+R.

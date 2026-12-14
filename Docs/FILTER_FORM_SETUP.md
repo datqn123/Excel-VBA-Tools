@@ -19,4 +19,4 @@ The UserForm designer binary (.frx) is not available in this code-pane snapshot 
 - Test Ctrl+Alt+R on the original worksheet, pre-existing hidden rows, no-match behavior, and add-in close/uninstall while the form is open.
 - Test text pasted from the Excel grid (one cell) and from the formula bar. The form is single-line; copy the desired symbol or text, not a multi-cell/multiline range.
 
-The modeless popup is not yet compiled or tested in Excel. Existing block-filter algorithm and hidden-row tracking are unchanged.
+On 2026-12-14 the user confirmed the initial-focus and dismissal fix worked (6393f63). The full acceptance checklist and independent compilation are not documented. Existing block-filter algorithm and hidden-row tracking are unchanged.

@@ -1,5 +1,12 @@
 # Change log
 
+## 2026-12-14 — Quick Fill color shortcuts
+- User confirmed the preceding popup focus/dismissal fix works in remote Excel (6393f63).
+- Register Ctrl+Alt+1/2/3/4 for yellow, red, green and orange direct solid fills. One shared QuickFill helper applies formatting per selected area without cell-by-cell loops; no popup or background processing.
+- Preserve all existing shortcuts, filter and highlight code. Ctrl+Alt+R does not remove intentional direct fills. VBA execution can clear Undo history, and existing conditional formatting may visually override a direct fill.
+- Release the four new shortcut bindings on uninstall/close via ClearFillKeys.
+- New Quick Fill feature committed; compile, remote testing and performance benchmarks pending.
+
 ## 2026-12-14 — Focus and dismiss the modeless filter dialog
 - User reported the textbox did not receive initial focus and the popup did not close after filtering. Call txtKey.SetFocus after the modeless Show; document designer tab order and enabled controls.
 - Explicitly hide the form before the existing Unload Me and ApplyTextFilter calls. Nonempty input closes before processing; empty input leaves the form open.

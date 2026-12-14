@@ -7,6 +7,10 @@ Sub SetHotKey()
     Application.OnKey "^%q", "'Tools.xlam'!HighlightText"
     Application.OnKey "^%w", "'Tools.xlam'!NextHighlight"
     Application.OnKey "^%r", "'Tools.xlam'!ResetHighlight"
+    Application.OnKey "^%1", "'Tools.xlam'!FillYellow"
+    Application.OnKey "^%2", "'Tools.xlam'!FillRed"
+    Application.OnKey "^%3", "'Tools.xlam'!FillGreen"
+    Application.OnKey "^%4", "'Tools.xlam'!FillOrange"
 End Sub
 
 Sub NextHighlight()
@@ -175,4 +179,42 @@ Private Sub ResetHighlight()
     RestoreFilteredRows ws
     ClearHighlight ws
     ClearHighlight ws, ROW_TAG
+End Sub
+
+Public Sub FillYellow()
+    QuickFill vbYellow
+End Sub
+
+Public Sub FillRed()
+    QuickFill vbRed
+End Sub
+
+Public Sub FillGreen()
+    QuickFill RGB(0, 176, 80)
+End Sub
+
+Public Sub FillOrange()
+    QuickFill RGB(255, 165, 0)
+End Sub
+
+Private Sub QuickFill(ByVal clr As Long)
+    Dim rg As Range
+    If TypeName(Selection) <> "Range" Then Exit Sub
+    On Error GoTo Failed
+    For Each rg In Selection.Areas
+        With rg.Interior
+            .Pattern = xlSolid
+            .Color = clr
+        End With
+    Next rg
+    Exit Sub
+Failed:
+    MsgBox Err.Description, vbExclamation
+End Sub
+
+Public Sub ClearFillKeys()
+    Dim i As Long
+    For i = 1 To 4
+        Application.OnKey "^%" & i
+    Next i
 End Sub
