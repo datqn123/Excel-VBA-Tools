@@ -6,7 +6,7 @@ Baseline source: seven user-provided VBA Editor screenshots, 2026-12-11.
 |---|---|---|
 | ThisWorkbook | Workbook_Open, Workbook_AddinInstall, Workbook_AddinUninstall, Workbook_BeforeClose | Transcribed |
 | Module1 | SetHotKey, NextHighlight, HighlightText, ClearHighlight, AddHighlight, ResetHighlight | Transcribed |
-| modToolsMenu | ShowTools, CheckRow, PaintRows, FilterByText, RestoreFilteredRows | CheckRow reset and active-column Filter by Text user-confirmed; whole-row blank block extension pending remote verification |
+| modToolsMenu | ShowTools, CheckRow, PaintRows, FilterByText, RestoreFilteredRows | CheckRow reset and active-column Filter by Text user-confirmed; whole-row blank block extension user-confirmed |
 | Sheet1 | Listed in project explorer | Code not shown |
 | AutoSave | V2/V3 discussed | Source not supplied |
 | Clipboard History | Previously proposed | Source not supplied |
@@ -22,7 +22,7 @@ Baseline source: seven user-provided VBA Editor screenshots, 2026-12-11.
 - ThisWorkbook registers shortcuts on open/install and releases them on uninstall/close.
 
 ## Verification
-User reported the active-column Filter by Text version worked on 2026-12-14. The adjacent-column description extension did not meet the user's needs. Its whole-row blank boundary replacement is committed but has not been compiled, benchmarked, or tested in remote Excel. Its Ctrl+Alt+R restoration call precedes the existing highlight cleanup.
+User reported the active-column Filter by Text version worked on 2026-12-14. The adjacent-column description extension did not meet the user's needs. The user confirmed the whole-row blank boundary replacement (commit 653543f) worked on 2026-12-14 in remote Excel. ChatGPT has not independently compiled, run, or benchmarked it; other regression tests and reset-specific testing of this version are not documented. Its Ctrl+Alt+R restoration call precedes the existing highlight cleanup.
 
 The baseline source was visually transcribed, not exported from Excel. The user confirmed on 2026-12-11 that CheckRow reset works after correcting the ClearHighlight comparison to use the tag parameter. Module1 is assigned based on the standard-module names visible in the project tree and the remaining screenshot sequence. The document-module source is a code-pane snapshot rather than an importable replacement for Excel's built-in ThisWorkbook object.
 

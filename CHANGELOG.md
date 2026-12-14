@@ -1,5 +1,9 @@
 # Change log
 
+## 2026-12-14 — Confirm block filtering
+- User reported the whole-row blank boundary version (653543f) works in remote Excel.
+- Record this version as the user-confirmed baseline for further changes. Documentation only; no VBA changes. Full regression, reset-specific testing for this version, and performance benchmarks remain undocumented.
+
 ## 2026-12-14 — Use completely empty rows as block boundaries
 - User reported the adjacent-description-column rule still did not show the correct block. Replace it with a backward scan from each visible matching row to the nearest completely empty worksheet row, exclusive; keep through the match inclusive, never extend below it.
 - Check Application.CountA on the entire physical row only while a block is active. A row containing a formula returning an empty string, whitespace, error, or any other stored value is nonblank; formatting alone is ignored. Other columns affect the boundary but cannot create a match. No empty boundary means extend to the first scanned row.
