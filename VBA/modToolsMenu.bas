@@ -111,7 +111,7 @@ End Sub
 
 Sub FilterByText()
     Dim rg As Range, ws As Worksheet, vis As Range, part As Range
-    Dim a As Variant, b As Variant, k As Variant, i As Long, j As Long, last As Long
+    Dim a As Variant, k As Variant, i As Long, j As Long, last As Long
     Dim s As Long, n As Long, keep As Boolean
     Dim buf As String, old As Boolean, msg As String
     Dim chunks As New Collection
@@ -140,20 +140,17 @@ Sub FilterByText()
 
     a = rg.Value2
 
-    If rg.Column < ws.Columns.Count Then
-        b = rg.Offset(0, 1).Value2
-        For i = UBound(a, 1) To 1 Step -1
-            If Not IsError(b(i, 1)) Then
-                If Len(Trim$(CStr(b(i, 1)))) = 0 Then keep = False
+    For i = UBound(a, 1) To 1 Step -1
+        If keep Then
+            If Application.CountA(ws.Rows(rg.Row + i - 1)) = 0 Then keep = False
+        End If
+        If Not IsError(a(i, 1)) Then
+            If InStr(1, CStr(a(i, 1)), k, vbBinaryCompare) > 0 Then
+                If Not ws.Rows(rg.Row + i - 1).Hidden Then keep = True
             End If
-            If Not IsError(a(i, 1)) Then
-                If InStr(1, CStr(a(i, 1)), k, vbBinaryCompare) > 0 Then
-                    If Not ws.Rows(rg.Row + i - 1).Hidden Then keep = True
-                End If
-            End If
-            If keep Then a(i, 1) = k
-        Next i
-    End If
+        End If
+        If keep Then a(i, 1) = k
+    Next i
 
     For j = 1 To ws.Columns.Count
         If Not ws.Columns(j).Hidden Then Exit For

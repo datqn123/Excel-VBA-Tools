@@ -1,5 +1,11 @@
 # Change log
 
+## 2026-12-14 — Use completely empty rows as block boundaries
+- User reported the adjacent-description-column rule still did not show the correct block. Replace it with a backward scan from each visible matching row to the nearest completely empty worksheet row, exclusive; keep through the match inclusive, never extend below it.
+- Check Application.CountA on the entire physical row only while a block is active. A row containing a formula returning an empty string, whitespace, error, or any other stored value is nonblank; formatting alone is ignored. Other columns affect the boundary but cannot create a match. No empty boundary means extend to the first scanned row.
+- Remove the adjacent description array; retain the single active-column Value2 array, existing range guards, row batching, no-match safeguard, and Ctrl+Alt+R restoration. Previously hidden rows stay hidden.
+- New behavior committed; Excel runtime and performance unverified.
+
 ## 2026-12-14 — Keep descriptions above matching rows
 - User confirmed the active-column filter worked and requested keeping descriptions above or beside the matching symbol, stopping at a blank row in the description column.
 - Read the adjacent right-hand column in bulk and make a single bottom-up pass through the two arrays. Mark contiguous nonblank preceding description rows for each visible match in the in-memory search array; no cell values are written.
