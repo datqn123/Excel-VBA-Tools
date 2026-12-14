@@ -14,12 +14,12 @@ Sub ShowTools()
         "QuickTools", msoBarPopup, , True)
 
     With m.Controls.Add(msoControlButton)
-        .Caption = "Check Row - Missing Text"
+        .Caption = "&1. Check Row - Missing Text"
         .FaceId = 487
         .OnAction = "'" & ThisWorkbook.Name & "'!CheckRow"
     End With
     With m.Controls.Add(msoControlButton)
-        .Caption = "Filter by Text"
+        .Caption = "&2. Filter by Text"
         .OnAction = "'" & ThisWorkbook.Name & "'!FilterByText"
     End With
     m.ShowPopup

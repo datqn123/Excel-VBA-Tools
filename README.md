@@ -41,3 +41,5 @@ See [shortcut registry](Docs/SHORTCUTS.md), [codebase status](Docs/CODEBASE_STAT
 AutoSave, Clipboard History, and ADO/OpenXML experiments are not included in the captured source.
 
 Only upload company code to a personal repository when permitted. Remove credentials, customer data and sensitive paths before syncing.
+
+QuickTools menu keyboard access: press Ctrl+Alt+M, release modifiers, then 1 for Check Row or 2 for Filter by Text. Captions use ampersand access keys; actual numeric accelerator behavior is pending remote verification. Mouse selection remains available.
