@@ -1,5 +1,6 @@
 Option Explicit
 
+Private Const FILTER_TAG As String = "=731905=731905"
 Private hiddenRows As Collection
 
 Sub ShowTools()
@@ -100,8 +101,8 @@ Fail:
 
 End Sub
 
-Private Sub PaintRows(rg As Range)
-    With rg.Areas(1).FormatConditions.Add(xlExpression, , ROW_TAG)
+Private Sub PaintRows(rg As Range, Optional ByVal tag As String = ROW_TAG)
+    With rg.Areas(1).FormatConditions.Add(xlExpression, , tag)
         .ModifyAppliesToRange rg
         .Interior.Color = vbYellow
         .StopIfTrue = False
@@ -153,11 +154,21 @@ Public Sub ApplyTextFilter(ByVal target As Range, ByVal k As String)
         End If
         If Not IsError(a(i, 1)) Then
             If InStr(1, CStr(a(i, 1)), k, vbBinaryCompare) > 0 Then
-                If Not ws.Rows(rg.Row + i - 1).Hidden Then keep = True
+                If Not ws.Rows(rg.Row + i - 1).Hidden Then
+                    keep = True
+                    buf = buf & "," & ws.Cells(rg.Row + i - 1, 1).Resize(1, rg.Column).Address(0, 0)
+                    If Len(buf) >= 200 Then
+                        PaintRows ws.Range(Mid$(buf, 2)), FILTER_TAG
+                        buf = ""
+                    End If
+                End If
             End If
         End If
         If keep Then a(i, 1) = k
     Next i
+
+    If Len(buf) > 0 Then PaintRows ws.Range(Mid$(buf, 2)), FILTER_TAG
+    buf = ""
 
     For j = 1 To ws.Columns.Count
         If Not ws.Columns(j).Hidden Then Exit For
@@ -205,6 +216,9 @@ Public Sub ApplyTextFilter(ByVal target As Range, ByVal k As String)
             hiddenRows.Add part
             part.EntireRow.Hidden = True
         Next part
+        PaintRows rg, FILTER_TAG
+    Else
+        ClearHighlight ws, FILTER_TAG
     End If
 
     Application.ScreenUpdating = old
@@ -222,6 +236,7 @@ End Sub
 
 Public Sub RestoreFilteredRows(ws As Worksheet)
     Dim i As Long, rg As Range, owner As Worksheet
+    ClearHighlight ws, FILTER_TAG
     If hiddenRows Is Nothing Then Exit Sub
     For i = hiddenRows.Count To 1 Step -1
         Set rg = Nothing

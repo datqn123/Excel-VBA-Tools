@@ -1,5 +1,11 @@
 # Change log
 
+## 2026-12-14 — Filter cross-highlight
+- Add temporary yellow conditional formatting to the filter column over the used row span and horizontally from column A through the target column on each actual visible matching row. No horizontal highlight for description-only rows. Preserve the verified block-selection algorithm.
+- Batch horizontal addresses before marking the in-memory array; reuse PaintRows with an optional FILTER_TAG. Existing ROW_TAG default is unchanged.
+- Clear FILTER_TAG inside RestoreFilteredRows before any early exit; Ctrl+Alt+R, re-filtering, and error rollback remove the temporary rules. No-match runs leave no filter highlight. Preserve direct fills and unrelated CF rules.
+- Restrict vertical formatting to the used row span rather than all 1,048,576 rows to limit formatting overhead. Remote Excel verification pending.
+
 ## 2026-12-14 — Change Quick Fill hotkeys to A/S/D/F
 - Replace the numeric bindings with Ctrl+Alt+A (yellow), S (red), D (green), F (orange), in the original color order as requested.
 - Update ClearFillKeys to release the new shortcuts; no change to the fill worker or other tools. If the previous numeric bindings were registered, run the old ClearFillKeys before editing or restart Excel after migration.
