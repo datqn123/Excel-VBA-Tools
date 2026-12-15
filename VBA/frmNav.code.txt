@@ -26,7 +26,7 @@ Public Sub AddMark(ByVal c As Range)
 
         If n >= 50 Then .RemoveItem oldest
         .AddItem Left$(CStr(v), 150), 0
-        .List(0, 1) = c.Worksheet.Parent.Name & "/" & s & "!" & a
+        .List(0, 1) = a
         .List(0, 2) = f
         .List(0, 3) = s
         .List(0, 4) = a

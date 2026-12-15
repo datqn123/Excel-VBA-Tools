@@ -1,5 +1,10 @@
 # Change log
 
+## 2026-12-15 — Quick Navigator Compact
+- User showed the original Navigator successfully listing two Japanese values; remaining runtime checks are not confirmed.
+- Display value and cell address only; keep four hidden metadata columns and all navigation logic unchanged. Similar entries from different sheets/files may be visually ambiguous.
+- Document smaller form/list/button dimensions and larger Japanese-compatible font with column widths sized to avoid the horizontal scrollbar. Designer changes must be applied manually; compact layout not yet verified in Excel.
+
 ## 2026-12-15 — Quick Navigator V1
 - Add a floating modeless frmNav with a single six-column ListBox (two visible, four hidden), Clear All, click-to-jump, Delete, and hide-on-X behavior. Store session-only location and value preview; duplicate refresh, newest-first, cap 50 per sheet/500 overall. Display all saved locations with workbook/sheet labels instead of tracking worksheet selection continuously.
 - Add modNavigator: Ctrl+Alt+Z save, Ctrl+Alt+X toggle, menu 3 toggle; release the new keys and unload the form on add-in close/uninstall. Existing tools and hotkeys preserved.
