@@ -1,5 +1,7 @@
 Option Explicit
 
+Private marks As New Collection
+
 Public Sub AddMark(ByVal c As Range)
     Dim f As String, s As String, a As String
     Dim v As Variant, i As Long, n As Long, oldest As Long
@@ -12,11 +14,13 @@ Public Sub AddMark(ByVal c As Range)
     s = c.Worksheet.Name
     a = c.Address(0, 0)
 
+    RefreshMarks
+
     With lstNav
         For i = .ListCount - 1 To 0 Step -1
             If .List(i, 2) = f And .List(i, 3) = s Then
                 If .List(i, 4) = a Then
-                    .RemoveItem i
+                    RemoveMark i
                 Else
                     n = n + 1
                     If n = 1 Then oldest = i
@@ -24,14 +28,19 @@ Public Sub AddMark(ByVal c As Range)
             End If
         Next i
 
-        If n >= 50 Then .RemoveItem oldest
+        If n >= 50 Then RemoveMark oldest
+        If marks.Count = 0 Then
+            marks.Add c
+        Else
+            marks.Add c, Before:=1
+        End If
         .AddItem Left$(CStr(v), 150), 0
         .List(0, 1) = a
         .List(0, 2) = f
         .List(0, 3) = s
         .List(0, 4) = a
         .List(0, 5) = ActiveWindow.ScrollColumn
-        If .ListCount > 500 Then .RemoveItem .ListCount - 1
+        If .ListCount > 500 Then RemoveMark .ListCount - 1
         .TopIndex = 0
     End With
 
@@ -48,7 +57,8 @@ Private Sub lstNav_MouseUp(ByVal Button As Integer, ByVal Shift As Integer, ByVa
     On Error GoTo Missing
     For Each w In Application.Workbooks
         If w.FullName = lstNav.List(i, 2) Then
-            Set c = w.Worksheets(CStr(lstNav.List(i, 3))).Range(CStr(lstNav.List(i, 4)))
+            Set c = marks(i + 1)
+            RefreshMarks
             If c.EntireRow.Hidden Or c.EntireColumn.Hidden Then
                 MsgBox "Target hidden. Reset filter on its sheet."
                 Exit Sub
@@ -67,13 +77,14 @@ End Sub
 
 Private Sub lstNav_KeyDown(ByVal KeyCode As MSForms.ReturnInteger, ByVal Shift As Integer)
     If KeyCode = vbKeyDelete Then
-        If lstNav.ListIndex >= 0 Then lstNav.RemoveItem lstNav.ListIndex
+        If lstNav.ListIndex >= 0 Then RemoveMark lstNav.ListIndex
         KeyCode = 0
     End If
 End Sub
 
 Private Sub cmdClear_Click()
     lstNav.Clear
+    Set marks = New Collection
 End Sub
 
 Private Sub UserForm_QueryClose(Cancel As Integer, CloseMode As Integer)
@@ -81,4 +92,24 @@ Private Sub UserForm_QueryClose(Cancel As Integer, CloseMode As Integer)
         Cancel = True
         Me.Hide
     End If
+End Sub
+
+Private Sub RemoveMark(i As Long)
+    marks.Remove i + 1
+    lstNav.RemoveItem i
+End Sub
+
+Private Sub RefreshMarks()
+    Dim i As Long, a As String
+    On Error Resume Next
+    For i = 0 To marks.Count - 1
+        a = "#REF!"
+        a = marks(i + 1).Address(0, 0)
+        lstNav.List(i, 1) = a
+        lstNav.List(i, 4) = a
+    Next i
+End Sub
+
+Private Sub UserForm_Activate()
+    RefreshMarks
 End Sub
