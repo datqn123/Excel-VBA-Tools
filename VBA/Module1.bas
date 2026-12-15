@@ -22,31 +22,65 @@ Sub NextHighlight()
     Dim k As Double, cur As Double
     Dim fk As Double, nk As Double
     Dim oldCol As Long
+    Dim ar As Range, scan As Range
+    Dim cr As Long, cc As Long
+    Dim rr As Long, cl As Long
 
     If TypeName(ActiveSheet) <> "Worksheet" Then Exit Sub
 
     Set p = ActiveCell.MergeArea.Cells(1, 1)
     cur = p.Row * 16384# + p.Column
+    cr = p.Row
+    cc = p.Column
 
     For Each fc In ActiveSheet.Cells.FormatConditions
         If fc.Type = xlExpression Then
             If fc.Formula1 = HL_TAG Then
-                For Each c In fc.AppliesTo.Cells
-                    Set p = c.MergeArea.Cells(1, 1)
-                    k = p.Row * 16384# + p.Column
+                For Each ar In fc.AppliesTo.Areas
+                    Set scan = ar
 
-                    If first Is Nothing Or k < fk Then
-                        Set first = p
-                        fk = k
-                    End If
+                    If ar.CountLarge > 32 Then
+                        If ar.MergeCells = False Then
+                            Set scan = ar.Cells(1, 1)
 
-                    If k > cur Then
-                        If nxt Is Nothing Or k < nk Then
-                            Set nxt = p
-                            nk = k
+                            rr = cr
+                            cl = cc + 1
+
+                            If rr < ar.Row Then
+                                rr = ar.Row
+                                cl = ar.Column
+                            Else
+                                If cl < ar.Column Then cl = ar.Column
+
+                                If cl >= ar.Column + ar.Columns.Count Then
+                                    rr = rr + 1
+                                    cl = ar.Column
+                                End If
+                            End If
+
+                            If rr < ar.Row + ar.Rows.Count Then
+                                Set scan = Union(scan, ar.Worksheet.Cells(rr, cl))
+                            End If
                         End If
                     End If
-                Next c
+
+                    For Each c In scan.Cells
+                        Set p = c.MergeArea.Cells(1, 1)
+                        k = p.Row * 16384# + p.Column
+
+                        If first Is Nothing Or k < fk Then
+                            Set first = p
+                            fk = k
+                        End If
+
+                        If k > cur Then
+                            If nxt Is Nothing Or k < nk Then
+                                Set nxt = p
+                                nk = k
+                            End If
+                        End If
+                    Next c
+                Next ar
             End If
         End If
     Next fc
@@ -90,16 +124,17 @@ Sub HighlightText()
     If Trim$(q) = "" Then GoTo Done
     key = StrConv(q, 10, 1041)
 
-    Set f = ws.Cells.Find("*", , xlFormulas, xlPart, xlByRows, xlPrevious, False, False, False)
+    Set f = ws.Range("A:BM").Find("*", , xlFormulas, xlPart, xlByRows, xlPrevious, False, False, False)
     If f Is Nothing Then GoTo Done
     lr = f.Row
 
-    Set f = ws.Cells.Find("*", , xlFormulas, xlPart, xlByColumns, xlPrevious, False, False, False)
+    Set f = ws.Range("A:BM").Find("*", , xlFormulas, xlPart, xlByColumns, xlPrevious, False, False, False)
+    If f Is Nothing Then GoTo Done
     lc = Application.Max(2, f.Column)
 
     bs = 50000 \ lc
 
-    For i = 1 To lr Step bs
+    For i = ws.UsedRange.Row To lr Step bs
         Set rg = ws.Cells(i, 1).Resize(Application.Min(bs, lr - i + 1), lc)
         a = rg.Value2
 
@@ -112,8 +147,8 @@ Sub HighlightText()
                             addr = addr & "," & rg.Cells(R, c).MergeArea.Address(0, 0)
                             n = n + 1
 
-                            If Len(addr) >= 200 Or n Mod 256 = 0 Then
-                                AddHighlight ws, addr, hits, n Mod 256 = 0
+                            If Len(addr) >= 200 Or n Mod 512 = 0 Then
+                                AddHighlight ws, addr, hits, n Mod 512 = 0
                             End If
                         End If
                 End Select
@@ -137,11 +172,15 @@ Failed:
 End Sub
 
 Public Sub ClearHighlight(ws As Worksheet, Optional ByVal tag As String = HL_TAG)
-    Dim i As Long
+    Dim i As Long, f As String
     With ws.Cells.FormatConditions
         For i = .Count To 1 Step -1
             If .Item(i).Type = xlExpression Then
-                If .Item(i).Formula1 = tag Then
+                f = .Item(i).Formula1
+
+                If f = tag Or (tag = "" And _
+                    (f = HL_TAG Or f = ROW_TAG Or _
+                    f = FILTER_TAG)) Then
                     .Item(i).Delete
                 End If
             End If
@@ -174,17 +213,28 @@ Private Sub AddHighlight(ws As Worksheet, _
     Set hits = Nothing
 End Sub
 
-Private Sub ResetHighlight()
+Public Sub ResetHighlight()
     Dim ws As Worksheet, c As Range
     Dim oldCol As Long
+    Dim old As Boolean
+
     If TypeName(ActiveSheet) <> "Worksheet" Then Exit Sub
     Set ws = ActiveSheet
     Set c = ActiveCell
     oldCol = ActiveWindow.ScrollColumn
-    RestoreFilteredRows ws
-    ClearHighlight ws
-    ClearHighlight ws, ROW_TAG
+
+    old = Application.ScreenUpdating
+    On Error GoTo Failed
+    Application.ScreenUpdating = False
+
+    RestoreFilteredRows ws, True
     FollowCell c, oldCol
+
+    Application.ScreenUpdating = old
+    Exit Sub
+Failed:
+    Application.ScreenUpdating = old
+    MsgBox Err.Description
 End Sub
 
 Public Sub FollowCell(ByVal c As Range, ByVal oldCol As Long)
