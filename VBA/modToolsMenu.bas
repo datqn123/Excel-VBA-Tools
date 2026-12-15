@@ -1,7 +1,7 @@
 Option Explicit
 
-Private Const FILTER_TAG As String = "=731905=731905"
 Private hiddenRows As Collection
+Public Const FILTER_TAG As String = "=731905=731905"
 
 Sub ShowTools()
     Dim m As CommandBar
@@ -35,6 +35,7 @@ Sub CheckRow()
     Dim nr As Long, nc As Long, s As Long
     Dim old As Boolean
     Dim buf As String, adr As String
+    Dim bs As Long, rr As Long
 
     If TypeName(Selection) <> "Range" Then Exit Sub
     Set rg = Selection
@@ -54,22 +55,28 @@ Sub CheckRow()
     Application.ScreenUpdating = False
     ClearHighlight rg.Worksheet, ROW_TAG
 
-    a = rg.Value2
-
-    If Not IsArray(a) Then
-        ReDim a(1 To 1, 1 To 1)
-        a(1, 1) = rg.Value2
-    End If
-
-    nr = UBound(a, 1)
-    nc = UBound(a, 2)
+    nr = rg.Rows.Count
+    nc = rg.Columns.Count
+    bs = 50000 \ nc
 
     For i = 1 To nr + 1
         j = 0
         If i <= nr Then
+            rr = (i - 1) Mod bs + 1
+
+            If rr = 1 Then
+                If IsArray(a) Then Erase a
+                a = rg.Cells(i, 1).Resize( _
+                    Application.Min(bs, nr - i + 1), nc).Value2
+                If Not IsArray(a) Then
+                    ReDim a(1 To 1, 1 To 1)
+                    a(1, 1) = rg.Cells(i, 1).Value2
+                End If
+            End If
+
             For j = 1 To nc
-                If Not IsError(a(i, j)) Then
-                    If InStr(1, CStr(a(i, j)), _
+                If Not IsError(a(rr, j)) Then
+                    If InStr(1, CStr(a(rr, j)), _
                         k, vbTextCompare) > 0 Then Exit For
                 End If
             Next j
@@ -133,6 +140,7 @@ Public Sub ApplyTextFilter(ByVal target As Range, ByVal k As String)
     Dim oldCol As Long
     Dim buf As String, old As Boolean, msg As String
     Dim chunks As New Collection
+    Dim ur As Range
 
     If target Is Nothing Then Exit Sub
     If Len(k) = 0 Then Exit Sub
@@ -140,7 +148,8 @@ Public Sub ApplyTextFilter(ByVal target As Range, ByVal k As String)
     On Error GoTo Failed
     Set ws = target.Worksheet
     If ws Is ActiveSheet Then oldCol = ActiveWindow.ScrollColumn
-    Set rg = Intersect(ws.UsedRange.EntireRow, ws.Columns(target.Column))
+    Set ur = ws.UsedRange
+    Set rg = ws.Cells(ur.Row, target.Column).Resize(ur.Rows.Count, 1)
     If rg.Rows.Count < 2 Then Exit Sub
     If rg.Rows.Count > 50000 Or rg.CountLarge > 1000000 Then
         MsgBox "Used range is too large"
@@ -158,7 +167,7 @@ Public Sub ApplyTextFilter(ByVal target As Range, ByVal k As String)
 
     For i = UBound(a, 1) To 1 Step -1
         If keep Then
-            If Application.CountA(ws.Rows(rg.Row + i - 1)) = 0 Then keep = False
+            If Application.CountA(ur.Rows(i)) = 0 Then keep = False
         End If
         If Not IsError(a(i, 1)) Then
             If InStr(1, CStr(a(i, 1)), k, vbBinaryCompare) > 0 Then
@@ -172,7 +181,7 @@ Public Sub ApplyTextFilter(ByVal target As Range, ByVal k As String)
                 End If
             End If
         End If
-        If keep Then a(i, 1) = k
+        a(i, 1) = keep
     Next i
 
     If Len(buf) > 0 Then PaintRows ws.Range(Mid$(buf, 2)), FILTER_TAG
@@ -193,13 +202,7 @@ Public Sub ApplyTextFilter(ByVal target As Range, ByVal k As String)
             For i = part.Row - rg.Row + 1 To last + 1
                 keep = True
                 If i <= last Then
-                    keep = False
-                    For j = 1 To UBound(a, 2)
-                        If Not IsError(a(i, j)) Then
-                            keep = InStr(1, CStr(a(i, j)), k, vbBinaryCompare) > 0
-                            If keep Then Exit For
-                        End If
-                    Next j
+                    keep = a(i, 1)
                     If keep Then n = n + 1
                 End If
 
@@ -237,14 +240,20 @@ Failed:
     On Error Resume Next
     Err.Clear
     If Not ws Is Nothing Then RestoreFilteredRows ws
-    If Err.Number <> 0 Then msg = msg & vbCrLf & "Reset failed. Retry Ctrl+Alt+R."
+    If Err.Number <> 0 Then msg = msg & vbCrLf & "Reset failed. Retry!"
     Application.ScreenUpdating = old
     MsgBox msg
 End Sub
 
-Public Sub RestoreFilteredRows(ws As Worksheet)
+Public Sub RestoreFilteredRows(ws As Worksheet, Optional ByVal allTag As Boolean = False)
     Dim i As Long, rg As Range, owner As Worksheet
-    ClearHighlight ws, FILTER_TAG
+
+    If allTag Then
+        ClearHighlight ws, ""
+    Else
+        ClearHighlight ws, FILTER_TAG
+    End If
+
     If hiddenRows Is Nothing Then Exit Sub
     For i = hiddenRows.Count To 1 Step -1
         Set rg = Nothing
