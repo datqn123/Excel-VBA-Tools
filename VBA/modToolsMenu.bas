@@ -22,6 +22,10 @@ Sub ShowTools()
         .Caption = "&2. Filter by Text"
         .OnAction = "'" & ThisWorkbook.Name & "'!FilterByText"
     End With
+    With m.Controls.Add(msoControlButton)
+        .Caption = "&3. Quick Navigator"
+        .OnAction = "'" & ThisWorkbook.Name & "'!NavToggle"
+    End With
     m.ShowPopup
 End Sub
 

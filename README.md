@@ -12,6 +12,8 @@ Three modules were transcribed from seven screenshots of the VBA Editor. The vis
 | [Module1.bas](VBA/Module1.bas) | Search highlighting, navigation, reset and shortcut setup |
 | [modToolsMenu.bas](VBA/modToolsMenu.bas) | Tools popup, missing-text row checker, and literal-text row filter |
 | [frmFilter.code.txt](VBA/frmFilter.code.txt) | Retained legacy modeless filter UserForm code pane; no longer opened by Filter by Text. See [setup guide](Docs/FILTER_FORM_SETUP.md). |
+| [modNavigator.bas](VBA/modNavigator.bas) | Quick Navigator shortcuts, save, toggle and cleanup |
+| [frmNav.code.txt](VBA/frmNav.code.txt) | Modeless bookmark form code; see [manual setup](Docs/NAVIGATOR_SETUP.md) |
 
 ## Current change (2026-12-11)
 
@@ -33,12 +35,18 @@ Filter by Text retains its target Range and captures the current horizontal scro
 
 Select cells and press Ctrl+Alt+A (yellow, #FFFF00), S (red, #FF0000), D (green, #00B050), or F (orange, #FFA500). If the former number-key shortcuts were registered, run the old ClearFillKeys before editing or restart Excel after migration. The VBA macro sets solid direct fill on each selected area, overwriting its existing direct fill. It does not change cell values or borders; existing conditional formatting may obscure the new fill. Hidden rows/cells included in the selection are also affected. Ctrl+Alt+R removes tool highlights, not Quick Fill colors. The change is saved with the workbook; VBA edits may clear Excel's Undo history. Run SetHotKey once after editing or reopen the add-in. New bindings are released on add-in uninstall/close. No background loop, per-cell scan, or additional form; large selections can still take time and add formatting overhead. New shortcuts are application-wide and can override other bindings. Committed; remote verification pending.
 
+## Quick Navigator (2026-12-15)
+
+Save the active cell's location and up to 150 characters of its Value2 with Ctrl+Alt+Z. Ctrl+Alt+X or Ctrl+Alt+M then 3 toggles a floating modeless list; click an entry to jump to the stored cell in its already-open workbook, Delete with list focus removes the selected entry, and Clear All clears every bookmark. Bookmarks are distinct by workbook FullName, sheet name and A1 address; newest first, refresh duplicates, cap 50 per sheet and 500 overall. All sheets' entries are displayed with workbook/sheet/address labels to avoid continuous selection tracking. The same-sheet jump retains current horizontal scroll; a different-sheet jump restores the saved position. Does not unhide targets or open files. Closing the form with X hides it, while unloading the add-in/VBA reset/Excel exit discards the session list. Addresses can become stale after structural edits or renames; closed-file entries stay until removed. No workbook writes, clipboard interception, timer, or new worksheet scans. Create frmNav manually as described in [Navigator setup](Docs/NAVIGATOR_SETUP.md); no form binary is supplied. Remote verification pending.
+
 ## Shortcuts
 - Ctrl+Alt+Q: highlight text
 - Ctrl+Alt+W: next highlighted cell
 - Ctrl+Alt+R: reset search/CheckRow/filter highlights and restore Filter by Text rows on the active worksheet
 - Ctrl+Alt+M: show tools menu
 - Ctrl+Alt+A/S/D/F: direct yellow/red/green/orange fill
+- Ctrl+Alt+Z: save a Quick Navigator bookmark
+- Ctrl+Alt+X: toggle Quick Navigator
 
 See [shortcut registry](Docs/SHORTCUTS.md), [codebase status](Docs/CODEBASE_STATUS.md), [sync workflow](Docs/SYNC_WORKFLOW.md) and [change log](CHANGELOG.md).
 
@@ -46,4 +54,4 @@ AutoSave, Clipboard History, and ADO/OpenXML experiments are not included in the
 
 Only upload company code to a personal repository when permitted. Remove credentials, customer data and sensitive paths before syncing.
 
-QuickTools menu keyboard access: press Ctrl+Alt+M, release modifiers, then 1 for Check Row or 2 for Filter by Text. Captions use ampersand access keys; actual numeric accelerator behavior is pending remote verification. Mouse selection remains available.
+QuickTools menu keyboard access: press Ctrl+Alt+M, release modifiers, then 1 for Check Row, 2 for Filter by Text, or 3 for Quick Navigator. Captions use ampersand access keys; actual numeric accelerator behavior is pending remote verification. Mouse selection remains available.

@@ -1,5 +1,11 @@
 # Change log
 
+## 2026-12-15 — Quick Navigator V1
+- Add a floating modeless frmNav with a single six-column ListBox (two visible, four hidden), Clear All, click-to-jump, Delete, and hide-on-X behavior. Store session-only location and value preview; duplicate refresh, newest-first, cap 50 per sheet/500 overall. Display all saved locations with workbook/sheet labels instead of tracking worksheet selection continuously.
+- Add modNavigator: Ctrl+Alt+Z save, Ctrl+Alt+X toggle, menu 3 toggle; release the new keys and unload the form on add-in close/uninstall. Existing tools and hotkeys preserved.
+- Resolve bookmarks only in already-open workbooks; preserve horizontal scroll on same-sheet jumps and restore saved scroll across sheets. Hidden targets report a message. No clipboard interception, background scans, file persistence, or worksheet edits. Static addresses may become stale.
+- Add manual form setup and acceptance checklist. Code-pane snapshot only, no .frm/.frx export or compiled add-in; remote verification pending.
+
 ## 2026-12-14 — Follow the active cell after filter and reset
 - Capture the target cell and horizontal scroll position before hiding rows; capture the current active cell and scroll position before Ctrl+Alt+R restores rows.
 - On normal completion, use the shared FollowCell helper (Application.Goto with Scroll=True, then restore ScrollColumn). Off-sheet calls and hidden target rows skip navigation; errors during navigation do not roll back filter state.

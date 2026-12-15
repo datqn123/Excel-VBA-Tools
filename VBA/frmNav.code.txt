@@ -1,0 +1,84 @@
+Option Explicit
+
+Public Sub AddMark(ByVal c As Range)
+    Dim f As String, s As String, a As String
+    Dim v As Variant, i As Long, n As Long, oldest As Long
+
+    v = c.Value2
+    If IsError(v) Then Exit Sub
+    If Len(Trim$(CStr(v))) = 0 Then Exit Sub
+
+    f = c.Worksheet.Parent.FullName
+    s = c.Worksheet.Name
+    a = c.Address(0, 0)
+
+    With lstNav
+        For i = .ListCount - 1 To 0 Step -1
+            If .List(i, 2) = f And .List(i, 3) = s Then
+                If .List(i, 4) = a Then
+                    .RemoveItem i
+                Else
+                    n = n + 1
+                    If n = 1 Then oldest = i
+                End If
+            End If
+        Next i
+
+        If n >= 50 Then .RemoveItem oldest
+        .AddItem Left$(CStr(v), 150), 0
+        .List(0, 1) = c.Worksheet.Parent.Name & "/" & s & "!" & a
+        .List(0, 2) = f
+        .List(0, 3) = s
+        .List(0, 4) = a
+        .List(0, 5) = ActiveWindow.ScrollColumn
+        If .ListCount > 500 Then .RemoveItem .ListCount - 1
+        .TopIndex = 0
+    End With
+
+    If Not Me.Visible Then Me.Show vbModeless
+End Sub
+
+Private Sub lstNav_MouseUp(ByVal Button As Integer, ByVal Shift As Integer, ByVal X As Single, ByVal Y As Single)
+    Dim i As Long, w As Workbook, c As Range, oldCol As Long
+
+    If Button <> 1 Then Exit Sub
+    i = lstNav.ListIndex
+    If i < 0 Then Exit Sub
+
+    On Error GoTo Missing
+    For Each w In Application.Workbooks
+        If w.FullName = lstNav.List(i, 2) Then
+            Set c = w.Worksheets(CStr(lstNav.List(i, 3))).Range(CStr(lstNav.List(i, 4)))
+            If c.EntireRow.Hidden Or c.EntireColumn.Hidden Then
+                MsgBox "Target hidden. Reset filter on its sheet."
+                Exit Sub
+            End If
+            oldCol = CLng(lstNav.List(i, 5))
+            If c.Worksheet Is ActiveSheet Then oldCol = ActiveWindow.ScrollColumn
+            Application.Goto c, True
+            On Error Resume Next
+            ActiveWindow.ScrollColumn = oldCol
+            Exit Sub
+        End If
+    Next w
+Missing:
+    MsgBox "Bookmark not available."
+End Sub
+
+Private Sub lstNav_KeyDown(ByVal KeyCode As MSForms.ReturnInteger, ByVal Shift As Integer)
+    If KeyCode = vbKeyDelete Then
+        If lstNav.ListIndex >= 0 Then lstNav.RemoveItem lstNav.ListIndex
+        KeyCode = 0
+    End If
+End Sub
+
+Private Sub cmdClear_Click()
+    lstNav.Clear
+End Sub
+
+Private Sub UserForm_QueryClose(Cancel As Integer, CloseMode As Integer)
+    If CloseMode = vbFormControlMenu Then
+        Cancel = True
+        Me.Hide
+    End If
+End Sub

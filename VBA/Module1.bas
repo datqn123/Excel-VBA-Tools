@@ -11,6 +11,8 @@ Sub SetHotKey()
     Application.OnKey "^%s", "'Tools.xlam'!FillRed"
     Application.OnKey "^%d", "'Tools.xlam'!FillGreen"
     Application.OnKey "^%f", "'Tools.xlam'!FillOrange"
+    Application.OnKey "^%z", "'Tools.xlam'!NavSave"
+    Application.OnKey "^%x", "'Tools.xlam'!NavToggle"
 End Sub
 
 Sub NextHighlight()
