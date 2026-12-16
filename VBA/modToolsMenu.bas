@@ -167,7 +167,7 @@ Public Sub ApplyTextFilter(ByVal target As Range, ByVal k As String)
     a = rg.Value2
 
     For i = UBound(a, 1) To 1 Step -1
-        If keep Then
+        If keep And IsEmpty(a(i, 1)) Then
             If Application.CountA(ur.Rows(i)) = 0 Then keep = False
         End If
         If Not IsError(a(i, 1)) Then
