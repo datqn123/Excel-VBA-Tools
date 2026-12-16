@@ -4,15 +4,17 @@ Private Const HL_TAG As String = "=731902=731902"
 Public Const ROW_TAG As String = "=731903=731903"
 
 Sub SetHotKey()
-    Application.OnKey "^%q", "'Tools.xlam'!HighlightText"
-    Application.OnKey "^%w", "'Tools.xlam'!NextHighlight"
-    Application.OnKey "^%r", "'Tools.xlam'!ResetHighlight"
-    Application.OnKey "^%a", "'Tools.xlam'!FillYellow"
-    Application.OnKey "^%s", "'Tools.xlam'!FillRed"
-    Application.OnKey "^%d", "'Tools.xlam'!FillGreen"
-    Application.OnKey "^%f", "'Tools.xlam'!FillOrange"
-    Application.OnKey "^%z", "'Tools.xlam'!NavSave"
-    Application.OnKey "^%x", "'Tools.xlam'!NavToggle"
+    Dim wb As String
+    wb = "'" & Replace(ThisWorkbook.Name, "'", "''") & "'!"
+    Application.OnKey "^%q", wb & "HighlightText"
+    Application.OnKey "^%w", wb & "NextHighlight"
+    Application.OnKey "^%r", wb & "ResetHighlight"
+    Application.OnKey "^%a", wb & "FillYellow"
+    Application.OnKey "^%s", wb & "FillRed"
+    Application.OnKey "^%d", wb & "FillGreen"
+    Application.OnKey "^%f", wb & "FillOrange"
+    Application.OnKey "^%z", wb & "NavSave"
+    Application.OnKey "^%x", wb & "NavToggle"
 End Sub
 
 Sub NextHighlight()
