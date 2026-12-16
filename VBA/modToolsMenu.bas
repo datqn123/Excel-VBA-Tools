@@ -141,6 +141,7 @@ Public Sub ApplyTextFilter(ByVal target As Range, ByVal k As String)
     Dim buf As String, old As Boolean, msg As String
     Dim chunks As New Collection
     Dim ur As Range
+    Dim firstHit As Long
 
     If target Is Nothing Then Exit Sub
     If Len(k) = 0 Then Exit Sub
@@ -173,6 +174,7 @@ Public Sub ApplyTextFilter(ByVal target As Range, ByVal k As String)
             If InStr(1, CStr(a(i, 1)), k, vbBinaryCompare) > 0 Then
                 If Not ws.Rows(rg.Row + i - 1).Hidden Then
                     keep = True
+                    firstHit = i
                     buf = buf & "," & ws.Cells(rg.Row + i - 1, 1).Resize(1, rg.Column).Address(0, 0)
                     If Len(buf) >= 200 Then
                         PaintRows ws.Range(Mid$(buf, 2)), FILTER_TAG
@@ -232,7 +234,9 @@ Public Sub ApplyTextFilter(ByVal target As Range, ByVal k As String)
         ClearHighlight ws, FILTER_TAG
     End If
 
-    FollowCell target, oldCol
+    If n > 0 And firstHit > 0 Then
+        FollowCell rg.Cells(firstHit, 1), oldCol
+    End If
     Application.ScreenUpdating = old
     Exit Sub
 Failed:
