@@ -105,8 +105,10 @@ Private Sub RefreshMarks()
     For i = 0 To marks.Count - 1
         a = "#REF!"
         a = marks(i + 1).Address(0, 0)
-        lstNav.List(i, 1) = a
-        lstNav.List(i, 4) = a
+        If lstNav.List(i, 4) <> a Then
+            lstNav.List(i, 1) = a
+            lstNav.List(i, 4) = a
+        End If
     Next i
 End Sub
 
