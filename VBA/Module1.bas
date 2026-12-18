@@ -249,19 +249,19 @@ Public Sub FollowCell(ByVal c As Range, ByVal oldCol As Long)
 End Sub
 
 Public Sub FillYellow()
-    QuickFill vbYellow
+    QuickFill RGB(255, 242, 204) ' Soft yellow
 End Sub
 
 Public Sub FillRed()
-    QuickFill vbRed
+    QuickFill RGB(244, 204, 204) ' Soft red
 End Sub
 
 Public Sub FillGreen()
-    QuickFill RGB(0, 176, 80)
+    QuickFill RGB(217, 234, 211) ' Soft green
 End Sub
 
 Public Sub FillOrange()
-    QuickFill RGB(255, 165, 0)
+    QuickFill RGB(252, 229, 205) ' Soft orange
 End Sub
 
 Private Sub QuickFill(ByVal clr As Long)
