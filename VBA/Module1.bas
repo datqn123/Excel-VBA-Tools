@@ -2,19 +2,25 @@ Option Explicit
 
 Private Const HL_TAG As String = "=731902=731902"
 Public Const ROW_TAG As String = "=731903=731903"
+Public Const FILL_TAG As String = "=731906=731906"
+Private Const MAX_COLS As Double = 16384
+Private Const BATCH_TARGET_CELLS As Long = 50000
+Private Const MIN_AREA_SIZE As Long = 32
+Private Const HITS_FLUSH_INTERVAL As Long = 512
+Private Const SECONDS_PER_DAY As Double = 86400
+Private Const FULSH_THRESHOLD As Long = 200
+Private Const JAPANESE_LOCALE As Long = 1041
 
 Sub SetHotKey()
-    Dim wb As String
-    wb = "'" & Replace(ThisWorkbook.Name, "'", "''") & "'!"
-    Application.OnKey "^%q", wb & "HighlightText"
-    Application.OnKey "^%w", wb & "NextHighlight"
-    Application.OnKey "^%r", wb & "ResetHighlight"
-    Application.OnKey "^%a", wb & "FillYellow"
-    Application.OnKey "^%s", wb & "FillRed"
-    Application.OnKey "^%d", wb & "FillGreen"
-    Application.OnKey "^%f", wb & "FillOrange"
-    Application.OnKey "^%z", wb & "NavSave"
-    Application.OnKey "^%x", wb & "NavToggle"
+    Application.OnKey "^%q", "'Tools.xlam'!HighlightText"
+    Application.OnKey "^%w", "'Tools.xlam'!NextHighlight"
+    Application.OnKey "^%r", "'Tools.xlam'!ResetHighlight"
+    Application.OnKey "^%a", "'Tools.xlam'!FillYellow"
+    Application.OnKey "^%s", "'Tools.xlam'!FillRed"
+    Application.OnKey "^%d", "'Tools.xlam'!FillGreen"
+    Application.OnKey "^%f", "'Tools.xlam'!FillOrange"
+    Application.OnKey "^%z", "'Tools.xlam'!NavSave"
+    Application.OnKey "^%x", "'Tools.xlam'!NavToggle"
 End Sub
 
 Sub NextHighlight()
@@ -31,7 +37,7 @@ Sub NextHighlight()
     If TypeName(ActiveSheet) <> "Worksheet" Then Exit Sub
 
     Set p = ActiveCell.MergeArea.Cells(1, 1)
-    cur = p.Row * 16384# + p.Column
+    cur = p.Row * MAX_COLS + p.Column
     cr = p.Row
     cc = p.Column
 
@@ -41,7 +47,7 @@ Sub NextHighlight()
                 For Each ar In fc.AppliesTo.Areas
                     Set scan = ar
 
-                    If ar.CountLarge > 32 Then
+                    If ar.CountLarge > MIN_AREA_SIZE Then
                         If ar.MergeCells = False Then
                             Set scan = ar.Cells(1, 1)
 
@@ -68,7 +74,7 @@ Sub NextHighlight()
 
                     For Each c In scan.Cells
                         Set p = c.MergeArea.Cells(1, 1)
-                        k = p.Row * 16384# + p.Column
+                        k = p.Row * MAX_COLS + p.Column
 
                         If first Is Nothing Or k < fk Then
                             Set first = p
@@ -112,9 +118,8 @@ Sub HighlightText()
     If TypeName(ActiveSheet) <> "Worksheet" Then Exit Sub
     Set ws = ActiveSheet
 
-    q = Application.InputBox("Input text:", "Search", Type:=2)
-
-    If VarType(q) = vbBoolean Then Exit Sub
+    q = PromptText("Input text:", "Search")
+    If q = "" Then Exit Sub
 
     oldScreen = Application.ScreenUpdating
     On Error GoTo Failed
@@ -124,17 +129,16 @@ Sub HighlightText()
     ClearHighlight ws
 
     If Trim$(q) = "" Then GoTo Done
-    key = StrConv(q, 10, 1041)
+    key = StrConv(q, 10, JAPANESE_LOCALE)
 
-    Set f = ws.Range("A:BM").Find("*", , xlFormulas, xlPart, xlByRows, xlPrevious, False, False, False)
+    Set f = ws.Cells.Find("*", , xlFormulas, , xlByRows, xlPrevious)
     If f Is Nothing Then GoTo Done
     lr = f.Row
 
-    Set f = ws.Range("A:BM").Find("*", , xlFormulas, xlPart, xlByColumns, xlPrevious, False, False, False)
-    If f Is Nothing Then GoTo Done
+    Set f = ws.Cells.Find("*", , xlFormulas, , xlByColumns, xlPrevious)
     lc = Application.Max(2, f.Column)
 
-    bs = 50000 \ lc
+    bs = BATCH_TARGET_CELLS \ lc
 
     For i = ws.UsedRange.Row To lr Step bs
         Set rg = ws.Cells(i, 1).Resize(Application.Min(bs, lr - i + 1), lc)
@@ -145,12 +149,12 @@ Sub HighlightText()
                 Select Case VarType(a(R, c))
                     Case vbEmpty, vbError, vbNull
                     Case Else
-                        If InStr(1, StrConv(CStr(a(R, c)), 10, 1041), key, vbBinaryCompare) > 0 Then
+                        If InStr(1, StrConv(CStr(a(R, c)), 10, JAPANESE_LOCALE), key, vbBinaryCompare) > 0 Then
                             addr = addr & "," & rg.Cells(R, c).MergeArea.Address(0, 0)
                             n = n + 1
 
-                            If Len(addr) >= 200 Or n Mod 512 = 0 Then
-                                AddHighlight ws, addr, hits, n Mod 512 = 0
+                            If Len(addr) >= FULSH_THRESHOLD Or n Mod HITS_FLUSH_INTERVAL = 0 Then
+                                AddHighlight ws, addr, hits, n Mod HITS_FLUSH_INTERVAL = 0
                             End If
                         End If
                 End Select
@@ -164,7 +168,7 @@ Done:
     AddHighlight ws, addr, hits, True
     Application.ScreenUpdating = oldScreen
     t = Timer - t
-    If t < 0 Then t = t + 86400
+    If t < 0 Then t = t + SECONDS_PER_DAY
     MsgBox n & " cell found." & vbCrLf & _
         Format(t, "0.00") & " sec."
     Exit Sub
@@ -182,11 +186,20 @@ Public Sub ClearHighlight(ws As Worksheet, Optional ByVal tag As String = HL_TAG
 
                 If f = tag Or (tag = "" And _
                     (f = HL_TAG Or f = ROW_TAG Or _
-                    f = FILTER_TAG)) Then
+                    f = FILTER_TAG Or f = FILL_TAG)) Then
                     .Item(i).Delete
                 End If
             End If
         Next i
+    End With
+End Sub
+
+Public Sub AddFormatCondition(rg As Range, tag As String, color As Long)
+    With rg.Areas(1).FormatConditions.Add(xlExpression, , tag)
+        .ModifyAppliesToRange rg
+        .Interior.color = color
+        .StopIfTrue = False
+        .SetFirstPriority
     End With
 End Sub
 
@@ -206,12 +219,7 @@ Private Sub AddHighlight(ws As Worksheet, _
     If Not paint Then Exit Sub
     If hits Is Nothing Then Exit Sub
 
-    With hits.Areas(1).FormatConditions.Add(xlExpression, , HL_TAG)
-        .ModifyAppliesToRange hits
-        .Interior.Color = vbYellow
-        .StopIfTrue = False
-        .SetFirstPriority
-    End With
+    AddFormatCondition hits, HL_TAG, vbYellow
     Set hits = Nothing
 End Sub
 
@@ -219,6 +227,7 @@ Public Sub ResetHighlight()
     Dim ws As Worksheet, c As Range
     Dim oldCol As Long
     Dim old As Boolean
+    Dim sh As Worksheet
 
     If TypeName(ActiveSheet) <> "Worksheet" Then Exit Sub
     Set ws = ActiveSheet
@@ -230,6 +239,15 @@ Public Sub ResetHighlight()
     Application.ScreenUpdating = False
 
     RestoreFilteredRows ws, True
+
+    For Each sh In ws.Parent.Worksheets
+        If Not sh Is ws Then
+            If Not sh.ProtectContents Then
+                ClearHighlight sh, ROW_TAG
+            End If
+        End If
+    Next sh
+
     FollowCell c, oldCol
 
     Application.ScreenUpdating = old
@@ -249,31 +267,31 @@ Public Sub FollowCell(ByVal c As Range, ByVal oldCol As Long)
 End Sub
 
 Public Sub FillYellow()
-    QuickFill RGB(255, 242, 204) ' Soft yellow
+    QuickFill RGB(255, 242, 204)
 End Sub
 
 Public Sub FillRed()
-    QuickFill RGB(244, 204, 204) ' Soft red
+    QuickFill RGB(244, 204, 204)
 End Sub
 
 Public Sub FillGreen()
-    QuickFill RGB(217, 234, 211) ' Soft green
+    QuickFill RGB(217, 234, 211)
 End Sub
 
 Public Sub FillOrange()
-    QuickFill RGB(252, 229, 205) ' Soft orange
+    QuickFill RGB(252, 229, 205)
 End Sub
 
 Private Sub QuickFill(ByVal clr As Long)
     Dim rg As Range
     If TypeName(Selection) <> "Range" Then Exit Sub
     On Error GoTo Failed
-    For Each rg In Selection.Areas
-        With rg.Interior
-            .Pattern = xlSolid
-            .Color = clr
-        End With
-    Next rg
+
+    Set rg = Selection
+    If rg.CountLarge = 1 Then Set rg = rg.MergeArea
+
+    AddFormatCondition rg, FILL_TAG, clr
+
     Exit Sub
 Failed:
     MsgBox Err.Description, vbExclamation
