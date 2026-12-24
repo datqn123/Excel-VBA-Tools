@@ -49,6 +49,10 @@ Sub ShowTools()
         .Caption = "&3. Quick Navigator"
         .OnAction = "'" & ThisWorkbook.Name & "'!NavToggle"
     End With
+    With m.Controls.Add(msoControlButton)
+        .Caption = "&4. Read Cell From All Sheets"
+        .OnAction = "'" & ThisWorkbook.Name & "'!ReadCellFromAllSheet"
+    End With
     m.ShowPopup
     Exit Sub
 Failed:
@@ -364,51 +368,72 @@ Public Sub RestoreFilteredRows(ws As Worksheet, Optional ByVal allTag As Boolean
 End Sub
 
 Sub ReadCellFromAllSheet()
-    Dim ws As Worksheet
-    Dim cellAddr As String
-    Dim cellVal As String
-    Dim testRange As Range
-    Dim oldScreen As Boolean
-    Dim oldCalc As XlCalculation
+    Dim wb As Workbook, ws As Worksheet
+    Dim rs As Worksheet, rg As Range
+    Dim sh As Object
+    Dim adr As String, v As String
+    Dim a() As Variant, i As Long
 
-    cellAddr = Application.InputBox("Address Cells:", "Read data all sheet", Type:=2)
-    If cellAddr = "" Then Exit Sub
+    Set wb = ActiveWorkbook
+    If wb Is Nothing Then Exit Sub
+    If wb.Worksheets.Count = 0 Then Exit Sub
+
+    adr = PromptText("Cell address:", "read All Sheets")
+    If adr = "" Then Exit Sub
+
     On Error Resume Next
-
-    Set testRange = ThisWorkbook.Worksheets(1).Range(cellAddr)
-    If Err.Number <> 0 Or testRange Is Nothing Then
-        MsgBox "Address is not correct"
+    Set rg = wb.Worksheets(1).Range(adr)
+    On Error GoTo Failed
+    If rg Is Nothing Then
+        MsgBox "Invalid cell"
         Exit Sub
     End If
-    On Error GoTo 0
 
-    oldScreen = Application.ScreenUpdating
-    oldCalc = Application.Calculation
-    Application.ScreenUpdating = False
-    Application.Calculation = xlCalculationManual
+    If rg.CountLarge <> 1 Then
+        MsgBox "Enter only one cell"
+        Exit Sub
+    End If
 
-    Debug.Print "============================================="
-    Debug.Print " Result " & ThisWorkbook.Worksheets.Count
-    Debug.Print "============================================="
+    adr = rg.Address(0, 0)
 
-    For Each ws In ThisWorkbook.Worksheets
-        On Error Resume Next
+    If wb.ProtectStructure Then
+        MsgBox "Workbook is protected"
+        Exit Sub
+    End If
 
-        cellVal = ws.Range(cellAddr).Text
-
-        If Err.Number <> 0 Then
-            Debug.Print ws.Name & " -> [Error: " & Err.Description & "]"
-        ElseIf Len(Trim$(cellVal)) = 0 Then
-            Debug.Print ws.Name & " -> (trong)"
-        Else
-            Debug.Print ws.Name & " -> " & cellVal
+    For Each sh In wb.Sheets
+        If LCase$(sh.Name) = "result" Then
+            MsgBox "Result sheet already exists"
+            Exit Sub
         End If
-        On Error GoTo 0
-    Next ws
-    Debug.Print "============================================="
-    Debug.Print " DONE"
-    Debug.Print "============================================="
+    Next sh
 
-    Application.ScreenUpdating = oldScreen
-    Application.Calculation = oldCalc
+    ReDim a(1 To wb.Worksheets.Count + 1, 1 To 2)
+
+    a(1, 1) = "Sheet Name"
+    a(1, 2) = "Value (" & adr & ")"
+    i = 1
+
+    For Each ws In wb.Worksheets
+        i = i + 1
+        v = ws.Range(adr).Text
+        If Len(Trim$(v)) = 0 Then v = "(blank)"
+
+        a(i, 1) = ws.Name
+        a(i, 2) = v
+    Next ws
+
+    Set rs = wb.Worksheets.Add(After:=wb.Sheets(wb.Sheets.Count))
+    rs.Name = "result"
+
+    With rs.Range("A1").Resize(i, 2)
+        .NumberFormat = "@"
+        .Value2 = a
+        .Rows(1).Font.Bold = True
+        .Columns.AutoFit
+    End With
+
+    Exit Sub
+Failed:
+    MsgBox Err.Description, vbExclamation
 End Sub
