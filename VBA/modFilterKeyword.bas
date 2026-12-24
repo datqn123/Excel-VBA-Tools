@@ -148,6 +148,14 @@ Public Sub FilterByKeyword()
                         End If
 
                         s = CStr(v)
+
+                        If mode = 4 Then
+                            s = Replace(s, vbLf, " ")
+                            s = Replace(s, vbCr, " ")
+                            s = Replace(s, vbTab, " ")
+                            s = Replace(s, ChrW(12288), " ")
+                        End If
+
                         p = 1
 
                         Do
