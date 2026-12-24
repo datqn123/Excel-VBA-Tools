@@ -16,7 +16,6 @@ Public Sub NavToggle()
 End Sub
 
 Public Sub ClearNavKeys()
-    On Error Resume Next
     Application.OnKey "^%z"
     Application.OnKey "^%x"
     Unload frmNav
