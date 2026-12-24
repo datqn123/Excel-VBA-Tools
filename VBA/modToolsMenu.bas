@@ -53,6 +53,10 @@ Sub ShowTools()
         .Caption = "&4. Read Cell From All Sheets"
         .OnAction = "'" & ThisWorkbook.Name & "'!ReadCellFromAllSheet"
     End With
+    With m.Controls.Add(msoControlButton)
+        .Caption = "&5. Filter by Keyword"
+        .OnAction = "'" & ThisWorkbook.Name & "'!FilterByKeyword"
+    End With
     m.ShowPopup
     Exit Sub
 Failed:
