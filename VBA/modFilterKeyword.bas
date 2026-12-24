@@ -20,6 +20,7 @@ Public Sub FilterByKeyword()
     Dim selected() As Boolean
     Dim ar As Range, c As Long
     Dim prevCol As Long, startRow As Long
+    Dim s As String, p As Long, q As Long
 
     If TypeName(ActiveSheet) <> "Worksheet" Then Exit Sub
 
@@ -58,17 +59,23 @@ Public Sub FilterByKeyword()
     choice = Application.InputBox( _
         "1. Prefix" & vbCrLf & _
         "2. Contains" & vbCrLf & _
-        "3. Exact", "Search mode", 1, Type:=1)
+        "3. Exact" & vbCrLf & _
+        "4. Extract Until Space", "Search mode", 1, Type:=1)
 
     If VarType(choice) = vbBoolean Then Exit Sub
 
     Select Case choice
-        Case 1, 2, 3
+        Case 1, 2, 3, 4
             mode = CLng(choice)
         Case Else
             MsgBox "Invalid search mode"
             Exit Sub
     End Select
+
+    If mode = 4 And InStr(key, " ") > 0 Then
+        MsgBox "Keyword must not contain spaces"
+        Exit Sub
+    End If
 
     choice = MsgBox("Case-sensitive?", _
         vbYesNoCancel + vbQuestion + vbDefaultButton2)
@@ -140,14 +147,32 @@ Public Sub FilterByKeyword()
                             adr = colName & r
                         End If
 
-                        n = n + 1
-                        buf(n, 1) = outRow + n - 2
-                        buf(n, 2) = adr
-                        buf(n, 3) = CStr(v)
+                        s = CStr(v)
+                        p = 1
 
-                        If n = BLOCK_ROWS Then
-                            WriteResults rs, buf, n, outRow
-                        End If
+                        Do
+                            If mode = 4 Then
+                                p = InStr(p, s, key, cmp)
+                                If p = 0 Then Exit Do
+
+                                q = InStr(p, s, " ", vbBinaryCompare)
+                                If q = 0 Then q = Len(s) + 1
+                            Else
+                                q = Len(s) + 1
+                            End If
+
+                            n = n + 1
+                            buf(n, 1) = outRow + n - 2
+                            buf(n, 2) = adr
+                            buf(n, 3) = Mid$(s, p, q - p)
+
+                            If n = BLOCK_ROWS Then
+                                WriteResults rs, buf, n, outRow
+                            End If
+
+                            If mode <> 4 Then Exit Do
+                            p = q + 1
+                        Loop While p <= Len(s)
                     End If
 
                     r = nextRow
@@ -218,7 +243,7 @@ Private Function MatchKeyword(ByVal v As Variant, _
                 p = InStr(p + 1, s, key, cmp)
             Loop
 
-        Case 2
+        Case 2, 4
             MatchKeyword = InStr(1, s, key, cmp) > 0
 
         Case 3
